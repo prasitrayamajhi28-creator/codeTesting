@@ -1,0 +1,234 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model IEnumerable<testingCode.Models.Product>
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Page Header ── -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Product Management</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <i class="fa fa-box text-indigo-400 mr-1 text-xs"></i>
+                Manage your electronics inventory
+            </p>
+        </div>
+        <a asp-controller="Admin" asp-action="AddProduct"
+           class="inline-flex items-center justify-center gap-2
+                  bg-indigo-600 hover:bg-indigo-700 text-white
+                  px-4 py-2.5 rounded-xl font-semibold text-sm
+                  shadow-md shadow-indigo-200 dark:shadow-indigo-900/40
+                  transition-all duration-200 whitespace-nowrap flex-shrink-0">
+            <i class="fa fa-plus text-xs"></i> Add Product
+        </a>
+    </div>
+
+    <!-- ── Filter Bar ── -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 p-4 mb-5 flex flex-col sm:flex-row gap-3">
+        <!-- Search -->
+        <div class="relative flex-1">
+            <i class="fa fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm"></i>
+            <input id="searchName"
+                   type="text"
+                   placeholder="Search product name..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-500
+                          bg-gray-50 dark:bg-slate-600 text-gray-800 dark:text-gray-200
+                          placeholder-gray-400 dark:placeholder-gray-500
+                          text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                          transition-all" />
+        </div>
+        <!-- Category filter -->
+        <div class="relative sm:w-52">
+            <i class="fa fa-filter absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm"></i>
+            <select id="searchCategory"
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-500
+                           bg-gray-50 dark:bg-slate-600 text-gray-800 dark:text-gray-200
+                           text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                           transition-all appearance-none cursor-pointer">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+        <!-- Results count -->
+        <div class="flex items-center gap-2 px-3 py-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800 flex-shrink-0">
+            <i class="fa fa-layer-group text-indigo-500 text-sm"></i>
+            <span id="resultCount" class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">0 products</span>
+        </div>
+    </div>
+
+    <!-- ── Product Table ── -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+        <!-- Table header -->
+        <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-slate-600 bg-gray-50 dark:bg-slate-800/50">
+            <h2 class="font-bold text-gray-800 dark:text-white text-sm sm:text-base">All Products</h2>
+            <span class="text-xs text-gray-400 dark:text-gray-500 hidden sm:block">
+                Scroll horizontally on small screens
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm min-w-[780px]">
+                <thead>
+                    <tr class="bg-gray-50 dark:bg-slate-800/40 text-gray-500 dark:text-gray-400 text-[11px] uppercase tracking-wide">
+                        <th class="text-left px-5 py-3 font-semibold w-10">#</th>
+                        <th class="text-left px-5 py-3 font-semibold">Product</th>
+                        <th class="text-left px-5 py-3 font-semibold">Category</th>
+                        <th class="text-left px-5 py-3 font-semibold">Price</th>
+                        <th class="text-left px-5 py-3 font-semibold">Discounted</th>
+                        <th class="text-left px-5 py-3 font-semibold hidden lg:table-cell">Description</th>
+                        <th class="text-center px-5 py-3 font-semibold">Image</th>
+                        <th class="text-center px-5 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable" class="divide-y divide-gray-50 dark:divide-slate-600">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty state (shown by JS if no results) -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-6 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-slate-600 flex items-center justify-center mb-4 mx-auto">
+                <i class="fa fa-box-open text-2xl text-gray-400 dark:text-gray-500"></i>
+            </div>
+            <h3 class="text-base font-bold text-gray-700 dark:text-gray-300 mb-1">No products found</h3>
+            <p class="text-sm text-gray-400 dark:text-gray-500">Try adjusting your search or filter.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Razor → JS data bridge ── -->
+<script>
+    const products = [
+    @foreach (var p in Model)
+    {
+            <text>
+            {
+                id:          @p.product_id,
+                name:        "@Html.Raw(p.product_name?.Replace("\"", "\\\""))",
+                price:       "@p.product_price",
+                discount:    "@p.product_dis_price",
+                description: "@Html.Raw(p.product_description?.Replace("\"", "\\\""))",
+                category:    "@Html.Raw(p.category?.cat_name?.Replace("\"", "\\\""))",
+                image:       "@Url.Content("~/product_image/" + p.product_image)"
+            },
+            </text>
+    }
+    ];
+
+    /* ── DOM refs ── */
+    const tbody         = document.getElementById("productTable");
+    const searchName    = document.getElementById("searchName");
+    const searchCat     = document.getElementById("searchCategory");
+    const resultCount   = document.getElementById("resultCount");
+    const emptyState    = document.getElementById("emptyState");
+
+    /* ── Populate category dropdown ── */
+    [...new Set(products.map(p => p.category).filter(Boolean))].sort().forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value       = cat.toLowerCase();
+        opt.textContent = cat;
+        searchCat.appendChild(opt);
+    });
+
+    /* ── Render table rows ── */
+    function render(data) {
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+            emptyState.classList.remove("hidden");
+            emptyState.classList.add("flex");
+        } else {
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+        }
+
+        resultCount.textContent = data.length + " product" + (data.length !== 1 ? "s" : "");
+
+        data.forEach((p, i) => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors";
+            tr.innerHTML = `
+                <td class="px-5 py-3.5 text-xs font-mono text-gray-400 dark:text-gray-500">${i + 1}</td>
+
+                <td class="px-5 py-3.5">
+                    <span class="font-semibold text-gray-800 dark:text-gray-200">${p.name}</span>
+                </td>
+
+                <td class="px-5 py-3.5">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/40
+                                 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                        ${p.category}
+                    </span>
+                </td>
+
+                <td class="px-5 py-3.5 text-gray-400 dark:text-gray-500 line-through text-xs">
+                    Rs ${p.price}
+                </td>
+
+                <td class="px-5 py-3.5 font-bold text-emerald-600 dark:text-emerald-400">
+                    Rs ${p.discount}
+                </td>
+
+                <td class="px-5 py-3.5 hidden lg:table-cell">
+                    <p class="text-gray-500 dark:text-gray-400 text-xs max-w-[200px] truncate" title="${p.description}">
+                        ${p.description}
+                    </p>
+                </td>
+
+                <td class="px-5 py-3.5 text-center">
+                    <img src="${p.image}"
+                         class="w-12 h-12 object-cover rounded-xl shadow mx-auto
+                                hover:scale-110 transition-transform duration-200 cursor-pointer"
+                         alt="${p.name}"
+                         onerror="this.src='/images/no-image.png'">
+                </td>
+
+                <td class="px-5 py-3.5 text-center">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <a href="/Admin/productDetails/${p.id}"
+                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold
+                                  bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300
+                                  hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white
+                                  transition-all duration-150">
+                            <i class="fa fa-eye text-[10px]"></i> Details
+                        </a>
+                        <a href="/Admin/updateProduct/${p.id}"
+                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold
+                                  bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300
+                                  hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:text-white
+                                  transition-all duration-150">
+                            <i class="fa fa-edit text-[10px]"></i> Edit
+                        </a>
+                        <a href="/Admin/deleteConfirmProduct/${p.id}"
+                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold
+                                  bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300
+                                  hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white
+                                  transition-all duration-150">
+                            <i class="fa fa-trash text-[10px]"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    /* ── Filter ── */
+    function filter() {
+        const name = searchName.value.toLowerCase().trim();
+        const cat  = searchCat.value.toLowerCase();
+        render(products.filter(p =>
+            p.name.toLowerCase().includes(name) &&
+            (cat === "" || p.category.toLowerCase() === cat)
+        ));
+    }
+
+    searchName.addEventListener("input", filter);
+    searchCat.addEventListener("change", filter);
+
+    /* ── Initial render ── */
+    render(products);
+</script>

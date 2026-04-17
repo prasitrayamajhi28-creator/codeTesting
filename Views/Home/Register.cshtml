@@ -1,0 +1,752 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — My-Shop</title>
+    <link rel="stylesheet" href="@Url.Content("~/css/customer_register.css")" />
+    <style>
+        /* ═══════════════════════════════════
+           VALIDATION STYLES
+           ═══════════════════════════════════ */
+
+        /* field error message */
+        .field-err {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: #f43f5e;
+            margin-top: 5px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.4;
+        }
+        .field-err.show { display: flex; }
+
+        /* input invalid state */
+        .input-wrap.err input,
+        .input-wrap.err select,
+        .input-wrap.err textarea {
+            border-color: #f43f5e !important;
+            box-shadow: 0 0 0 3px rgba(244,63,94,0.15) !important;
+        }
+
+        /* input valid state */
+        .input-wrap.ok input,
+        .input-wrap.ok select,
+        .input-wrap.ok textarea {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.12) !important;
+        }
+
+        /* tick / cross icon inside input */
+        .v-icon {
+            position: absolute;
+            right: 40px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            display: none;
+        }
+        .input-wrap.ok  .v-icon { display: block; color: #10b981; }
+        .input-wrap.err .v-icon { display: block; color: #f43f5e; }
+
+        /* password fields — eye btn shifts right */
+        .input-wrap.has-eye .v-icon { right: 42px; }
+
+        /* ── Password strength bar ── */
+        .pwd-rules {
+            margin-top: 8px;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(180,77,255,0.2);
+            border-radius: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .pwd-rules.visible { display: flex; }
+
+        .pwd-strength-bar { display: flex; gap: 4px; margin-bottom: 4px; }
+        .pwd-strength-bar span {
+            flex: 1; height: 4px; border-radius: 4px;
+            background: rgba(255,255,255,0.1); transition: background 0.3s;
+        }
+        .pwd-strength-bar.s1 span:nth-child(1)    { background: #f43f5e; }
+        .pwd-strength-bar.s2 span:nth-child(-n+2)  { background: #f59e0b; }
+        .pwd-strength-bar.s3 span:nth-child(-n+3)  { background: #3b82f6; }
+        .pwd-strength-bar.s4 span:nth-child(-n+4)  { background: #10b981; }
+
+        .pwd-strength-text { font-size: 0.72rem; font-weight: 700; margin-bottom: 2px; }
+
+        .rule {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.74rem; color: rgba(180,150,220,0.55);
+            transition: color 0.22s;
+        }
+        .rule.pass { color: #10b981; }
+        .rule.fail { color: #f43f5e; }
+
+        .rule-dot {
+            width: 15px; height: 15px; border-radius: 50%;
+            border: 1.5px solid rgba(180,150,220,0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; flex-shrink: 0; transition: all 0.22s;
+        }
+        .rule.pass .rule-dot { background: #10b981; border-color: #10b981; color: #fff; }
+        .rule.fail .rule-dot { background: rgba(244,63,94,0.12); border-color: #f43f5e; color: #f43f5e; }
+
+        /* ── Match indicator ── */
+        .match-msg {
+            font-size: 0.74rem; font-weight: 600;
+            margin-top: 5px; display: none; align-items: center; gap: 6px;
+        }
+        .match-msg.show { display: flex; }
+        .match-msg.ok  { color: #10b981; }
+        .match-msg.bad { color: #f43f5e; }
+
+        /* ── Terms error ── */
+        .terms-error {
+            font-size: 0.75rem; font-weight: 600; color: #f43f5e;
+            margin-top: 6px; display: none; align-items: center; gap: 6px;
+        }
+        .terms-error.show { display: flex; }
+
+        /* ── Phone char counter ── */
+        .phone-hint {
+            font-size: 0.7rem; color: #7a5fa0; margin-top: 4px;
+        }
+    </style>
+</head>
+<body class="body-auth">
+
+    <!-- ══ LEFT — Branding Panel ══ -->
+    <div class="auth-left">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+
+        <div class="auth-left-inner">
+            <a href="/" class="site-logo">My<span>Shop</span></a>
+            <h2>Join <span>My-Shop</span><br>today!</h2>
+            <p>Create your free account in seconds and start shopping the latest tech deals.</p>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">
+                        <strong>Fill in your details</strong>
+                        <small>Name, email, password<br>and contact info</small>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        <strong>Verify your email</strong>
+                        <small>Quick confirmation link<br>sent to your inbox</small>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        <strong>Start shopping!</strong>
+                        <small>Access deals, track orders<br>and manage your wishlist</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ RIGHT — Register Form ══ -->
+    <div class="auth-right">
+        <div class="auth-card">
+
+            <div class="card-header">
+                <h3>Create Account</h3>
+                <p>Already have an account? <a href="/Home/Login">Sign in →</a></p>
+            </div>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error">⚠️ @TempData["ErrorMessage"]</div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">✅ @TempData["SuccessMessage"]</div>
+            }
+
+         
+
+            <div class="divider"><span>or register with email</span></div>
+
+            <!-- ══════════════════ REGISTER FORM ══════════════════ -->
+            <form action="/Home/Register" method="post" enctype="multipart/form-data"
+                  class="reg-form" id="regForm" novalidate>
+                @Html.AntiForgeryToken()
+
+                <!-- ── Personal Info ── -->
+                <div class="section-label">Personal Info</div>
+
+                <div class="field-row">
+
+                    <!-- Full Name -->
+                    <div class="field">
+                        <label>Full Name <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap" id="wrap-name">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="cust_name" name="cust_name"
+                                   placeholder="Your full name"
+                                   oninput="validateName()" onblur="validateName()" />
+                            <span class="v-icon" id="vi-name"></span>
+                        </div>
+                        <div class="field-err" id="err-name">⚠️ Full name is required (min 2 characters).</div>
+                    </div>
+
+                    <!-- Age -->
+                    <div class="field">
+                        <label>Age <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap" id="wrap-age">
+                            <span class="input-icon">🎂</span>
+                            <input type="number" id="cust_age" name="cust_age"
+                                   placeholder="Your age" min="10" max="100"
+                                   oninput="validateAge()" onblur="validateAge()" />
+                            <span class="v-icon" id="vi-age"></span>
+                        </div>
+                        <div class="field-err" id="err-age">⚠️ Please enter a valid age (10–100).</div>
+                    </div>
+
+                </div>
+
+                <div class="field-row">
+
+                    <!-- Gender -->
+                    <div class="field">
+                        <label>Gender <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap select-wrap" id="wrap-gender">
+                            <span class="input-icon">⚧</span>
+                            <select id="cust_gender" name="cust_gender"
+                                    onchange="validateGender()" onblur="validateGender()">
+                                <option value="" disabled selected>Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span class="v-icon" id="vi-gender"></span>
+                        </div>
+                        <div class="field-err" id="err-gender">⚠️ Please select your gender.</div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="field">
+                        <label>Phone <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap" id="wrap-phone">
+                            <span class="input-icon">📞</span>
+                            <input type="tel" id="cust_phone" name="cust_phone"
+                                   placeholder="e.g. 9800000000"
+                                   oninput="validatePhone()" onblur="validatePhone()" />
+                            <span class="v-icon" id="vi-phone"></span>
+                        </div>
+                        <div class="field-err" id="err-phone">⚠️ Enter a valid phone number (7–15 digits).</div>
+                    </div>
+
+                </div>
+
+                <!-- ── Account Info ── -->
+                <div class="section-label">Account Info</div>
+
+                <!-- Email -->
+                <div class="field">
+                    <label>Email Address <span style="color:#f43f5e">*</span></label>
+                    <div class="input-wrap" id="wrap-email">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="cust_email" name="cust_email"
+                               placeholder="Enter your email"
+                               oninput="validateEmail()" onblur="validateEmail()"
+                               autocomplete="email" />
+                        <span class="v-icon" id="vi-email"></span>
+                    </div>
+                    <div class="field-err" id="err-email">⚠️ Please enter a valid email address.</div>
+                </div>
+
+                <!-- Password -->
+                <div class="field">
+                    <label>Password <span style="color:#f43f5e">*</span></label>
+                    <div class="input-wrap has-eye" id="wrap-pwd1">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="pwd1" name="cust_password"
+                               placeholder="Create a strong password"
+                               autocomplete="new-password"
+                               oninput="checkPassword(); validatePwd1()"
+                               onfocus="document.getElementById('pwdRules').classList.add('visible')" />
+                        <span class="v-icon" id="vi-pwd1" style="right:42px;"></span>
+                        <button type="button" class="eye-btn" onclick="togglePwd('pwd1','eye1')" tabindex="-1" id="eye1">
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Strength + rules -->
+                    <div class="pwd-rules" id="pwdRules">
+                        <div class="pwd-strength-bar" id="strengthBar">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class="pwd-strength-text" id="strengthText">Enter a password</div>
+                        <div class="rule" id="rule-length"><span class="rule-dot">✓</span>At least 6 characters</div>
+                        <div class="rule" id="rule-upper"><span class="rule-dot">✓</span>At least 1 uppercase letter (A–Z)</div>
+                        <div class="rule" id="rule-number"><span class="rule-dot">✓</span>At least 1 number (0–9)</div>
+                        <div class="rule" id="rule-special"><span class="rule-dot">✓</span>At least 1 special character (!@@#$%^&amp;*)</div>
+                    </div>
+                    <div class="field-err" id="err-pwd1">⚠️ Password must meet all 4 requirements above.</div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="field">
+                    <label>Confirm Password <span style="color:#f43f5e">*</span></label>
+                    <div class="input-wrap has-eye" id="wrap-pwd2">
+                        <span class="input-icon">🔑</span>
+                        <input type="password" id="pwd2" name="cust_confirm_password"
+                               placeholder="Repeat your password"
+                               autocomplete="new-password"
+                               oninput="checkMatch(); validatePwd2()"
+                               onblur="validatePwd2()" />
+                        <span class="v-icon" id="vi-pwd2" style="right:42px;"></span>
+                        <button type="button" class="eye-btn" onclick="togglePwd('pwd2','eye2')" tabindex="-1" id="eye2">
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="match-msg" id="matchMsg">
+                        <span id="matchIcon"></span>
+                        <span id="matchText"></span>
+                    </div>
+                    <div class="field-err" id="err-pwd2">⚠️ Passwords do not match.</div>
+                </div>
+
+                <!-- ── Location ── -->
+                <div class="section-label">Location</div>
+
+                <div class="field-row">
+
+                    <!-- Country -->
+                    <div class="field">
+                        <label>Country <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap" id="wrap-country">
+                            <span class="input-icon">🌍</span>
+                            <input type="text" id="cust_country" name="cust_country"
+                                   placeholder="Country"
+                                   oninput="validateCountry()" onblur="validateCountry()" />
+                            <span class="v-icon" id="vi-country"></span>
+                        </div>
+                        <div class="field-err" id="err-country">⚠️ Country is required.</div>
+                    </div>
+
+                    <!-- City -->
+                    <div class="field">
+                        <label>City <span style="color:#f43f5e">*</span></label>
+                        <div class="input-wrap" id="wrap-city">
+                            <span class="input-icon">🏙️</span>
+                            <input type="text" id="cust_city" name="cust_city"
+                                   placeholder="City"
+                                   oninput="validateCity()" onblur="validateCity()" />
+                            <span class="v-icon" id="vi-city"></span>
+                        </div>
+                        <div class="field-err" id="err-city">⚠️ City is required.</div>
+                    </div>
+
+                </div>
+
+                <!-- Address -->
+                <div class="field">
+                    <label>Address <span style="color:#f43f5e">*</span></label>
+                    <div class="input-wrap" id="wrap-address">
+                        <span class="input-icon" style="top:13px; position:absolute;">📍</span>
+                        <textarea id="cust_address" name="cust_address" rows="2"
+                                  placeholder="Full street address"
+                                  oninput="validateAddress()" onblur="validateAddress()"></textarea>
+                        <span class="v-icon" id="vi-address" style="top:14px; bottom:auto;"></span>
+                    </div>
+                    <div class="field-err" id="err-address">⚠️ Address is required (min 10 characters).</div>
+                </div>
+
+                <!-- ── Profile Photo ── -->
+                <div class="section-label">Profile Photo</div>
+
+                <div class="field">
+                    <label for="imgPicker">Profile Image
+                        <span style="color:#9a87b8; font-weight:400;">(optional)</span>
+                    </label>
+                    <label class="file-label" for="imgPicker" id="fileZone">
+                        <span class="file-icon">🖼️</span>
+                        <div class="file-text">
+                            <strong>Click to upload photo</strong>
+                            <small>PNG, JPG, WEBP — max 5 MB</small>
+                        </div>
+                        <input type="file" id="imgPicker" name="customer_image"
+                               accept="image/*" onchange="previewImg(event)" />
+                    </label>
+                    <div class="img-preview-wrap" id="imgPreview">
+                        <img id="previewThumb" src="" alt="Preview" />
+                        <div class="img-info">
+                            <div class="img-name" id="previewName"></div>
+                            <div class="img-size" id="previewSize"></div>
+                        </div>
+                        <button type="button" class="img-clear" onclick="clearImg()">✕</button>
+                    </div>
+                    <div class="field-err" id="err-image">⚠️ File too large. Max size is 5 MB.</div>
+                </div>
+
+                <!-- ── Terms ── -->
+                <div class="terms-wrap">
+                    <label class="check-label">
+                        <input type="checkbox" id="agreeTerms" name="agreeTerms"
+                               onchange="validateTerms()" />
+                        <span class="check-box" id="check"></span>
+                        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </label>
+                </div>
+                <div class="terms-error" id="termsError">
+                    ⚠️ You must accept the Terms of Service and Privacy Policy to continue.
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    Create My Account →
+                </button>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account? <a href="/Home/Login">Sign in here</a>
+            </p>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         VALIDATION JAVASCRIPT
+         ═══════════════════════════════════════════ -->
+    <script>
+
+        /* ─────────────────────────────────────────
+           Helper: mark a field OK or ERR
+           ───────────────────────────────────────── */
+        function setField(wrapId, iconId, errId, isValid, errMsg) {
+            var wrap = document.getElementById(wrapId);
+            var icon = document.getElementById(iconId);
+            var err  = document.getElementById(errId);
+
+            wrap.classList.toggle('ok',  isValid);
+            wrap.classList.toggle('err', !isValid);
+
+            icon.textContent = isValid ? '✓' : '✕';
+
+            if (errMsg) err.textContent = '⚠️ ' + errMsg;
+            err.classList.toggle('show', !isValid);
+        }
+
+        function clearField(wrapId, iconId, errId) {
+            var wrap = document.getElementById(wrapId);
+            wrap.classList.remove('ok', 'err');
+            document.getElementById(iconId).textContent = '';
+            document.getElementById(errId).classList.remove('show');
+        }
+
+        /* ─────────────────────────────────────────
+           FULL NAME
+           ───────────────────────────────────────── */
+        function validateName() {
+            var val = document.getElementById('cust_name').value.trim();
+            if (val === '') { clearField('wrap-name','vi-name','err-name'); return false; }
+            var ok = val.length >= 2 && /^[a-zA-Z\s\.\-']+$/.test(val);
+            setField('wrap-name','vi-name','err-name', ok,
+                ok ? '' : 'Full name must be at least 2 letters (letters only).');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           AGE
+           ───────────────────────────────────────── */
+        function validateAge() {
+            var val = parseInt(document.getElementById('cust_age').value);
+            if (isNaN(val)) { clearField('wrap-age','vi-age','err-age'); return false; }
+            var ok = val >= 10 && val <= 100;
+            setField('wrap-age','vi-age','err-age', ok,
+                ok ? '' : 'Age must be between 10 and 100.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           GENDER
+           ───────────────────────────────────────── */
+        function validateGender() {
+            var val = document.getElementById('cust_gender').value;
+            if (val === '') { clearField('wrap-gender','vi-gender','err-gender'); return false; }
+            var ok = val !== '';
+            setField('wrap-gender','vi-gender','err-gender', ok,
+                ok ? '' : 'Please select your gender.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           PHONE  (7–15 digits, optional + prefix)
+           ───────────────────────────────────────── */
+        function validatePhone() {
+            var val = document.getElementById('cust_phone').value.trim();
+            if (val === '') { clearField('wrap-phone','vi-phone','err-phone'); return false; }
+            var digits = val.replace(/[\s\-\+\(\)]/g, '');
+            var ok = /^\d{7,15}$/.test(digits);
+            setField('wrap-phone','vi-phone','err-phone', ok,
+                ok ? '' : 'Enter a valid phone number (7–15 digits, e.g. 9800000000).');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           EMAIL
+           ───────────────────────────────────────── */
+        function validateEmail() {
+            var val = document.getElementById('cust_email').value.trim();
+            if (val === '') { clearField('wrap-email','vi-email','err-email'); return false; }
+            var ok = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(val);
+            setField('wrap-email','vi-email','err-email', ok,
+                ok ? '' : 'Enter a valid email address (e.g. name@example.com).');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           PASSWORD  (strength + rules)
+           ───────────────────────────────────────── */
+        function checkPassword() {
+            var val  = document.getElementById('pwd1').value;
+            var bar  = document.getElementById('strengthBar');
+            var text = document.getElementById('strengthText');
+            var strengthColors = ['','#f43f5e','#f59e0b','#3b82f6','#10b981'];
+            var strengthLabels = ['','Weak — try harder','Fair — getting better','Good — almost there','Strong — great password!'];
+
+            var r = getRules(val);
+            setRule('rule-length',  r.length);
+            setRule('rule-upper',   r.upper);
+            setRule('rule-number',  r.number);
+            setRule('rule-special', r.special);
+
+            var score = [r.length, r.upper, r.number, r.special].filter(Boolean).length;
+            bar.className = 'pwd-strength-bar' + (val.length ? ' s' + score : '');
+            text.textContent = val.length ? strengthLabels[score] : 'Enter a password';
+            text.style.color = val.length ? strengthColors[score] : 'rgba(180,150,220,0.5)';
+        }
+
+        function getRules(val) {
+            return {
+                length:  val.length >= 6,
+                upper:   /[A-Z]/.test(val),
+                number:  /[0-9]/.test(val),
+                special: /[!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)
+            };
+        }
+
+        function setRule(id, pass) {
+            var el  = document.getElementById(id);
+            var dot = el.querySelector('.rule-dot');
+            el.classList.toggle('pass', pass);
+            el.classList.toggle('fail', !pass);
+            dot.textContent = pass ? '✓' : '✕';
+        }
+
+        function validatePwd1() {
+            var val = document.getElementById('pwd1').value;
+            if (val === '') { clearField('wrap-pwd1','vi-pwd1','err-pwd1'); return false; }
+            var r  = getRules(val);
+            var ok = r.length && r.upper && r.number && r.special;
+            setField('wrap-pwd1','vi-pwd1','err-pwd1', ok,
+                ok ? '' : 'Password must have 6+ chars, 1 uppercase, 1 number, 1 special character.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           CONFIRM PASSWORD
+           ───────────────────────────────────────── */
+        function checkMatch() {
+            var p1  = document.getElementById('pwd1').value;
+            var p2  = document.getElementById('pwd2').value;
+            var msg = document.getElementById('matchMsg');
+            if (p2.length === 0) { msg.classList.remove('show'); return; }
+            var match = p1 === p2;
+            msg.className = 'match-msg show ' + (match ? 'ok' : 'bad');
+            document.getElementById('matchIcon').textContent = match ? '✓' : '✕';
+            document.getElementById('matchText').textContent = match ? 'Passwords match' : 'Passwords do not match';
+        }
+
+        function validatePwd2() {
+            var p1 = document.getElementById('pwd1').value;
+            var p2 = document.getElementById('pwd2').value;
+            if (p2 === '') { clearField('wrap-pwd2','vi-pwd2','err-pwd2'); return false; }
+            var ok = p1 === p2;
+            setField('wrap-pwd2','vi-pwd2','err-pwd2', ok,
+                ok ? '' : 'Passwords do not match. Please re-enter.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           COUNTRY
+           ───────────────────────────────────────── */
+        function validateCountry() {
+            var val = document.getElementById('cust_country').value.trim();
+            if (val === '') { clearField('wrap-country','vi-country','err-country'); return false; }
+            var ok = val.length >= 2;
+            setField('wrap-country','vi-country','err-country', ok,
+                ok ? '' : 'Please enter your country.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           CITY
+           ───────────────────────────────────────── */
+        function validateCity() {
+            var val = document.getElementById('cust_city').value.trim();
+            if (val === '') { clearField('wrap-city','vi-city','err-city'); return false; }
+            var ok = val.length >= 2;
+            setField('wrap-city','vi-city','err-city', ok,
+                ok ? '' : 'Please enter your city.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           ADDRESS
+           ───────────────────────────────────────── */
+        function validateAddress() {
+            var val = document.getElementById('cust_address').value.trim();
+            if (val === '') { clearField('wrap-address','vi-address','err-address'); return false; }
+            var ok = val.length >= 2;
+            setField('wrap-address','vi-address','err-address', ok,
+                ok ? '' : 'Address must be at least 2 characters.');
+            return ok;
+        }
+
+        /* ─────────────────────────────────────────
+           TERMS
+           ───────────────────────────────────────── */
+        function validateTerms() {
+            var checked = document.getElementById('agreeTerms').checked;
+            var err = document.getElementById('termsError');
+            err.classList.toggle('show', !checked);
+            return checked;
+        }
+
+        /* ─────────────────────────────────────────
+           IMAGE
+           ───────────────────────────────────────── */
+        function previewImg(event) {
+            var file = event.target.files[0];
+            var err  = document.getElementById('err-image');
+            err.classList.remove('show');
+
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                err.classList.add('show');
+                document.getElementById('imgPicker').value = '';
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewThumb').src = e.target.result;
+                document.getElementById('previewName').textContent = file.name;
+                document.getElementById('previewSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+                document.getElementById('imgPreview').style.display = 'flex';
+                document.getElementById('fileZone').style.display   = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImg() {
+            document.getElementById('imgPicker').value = '';
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('fileZone').style.display   = 'flex';
+            document.getElementById('err-image').classList.remove('show');
+        }
+
+        /* ─────────────────────────────────────────
+           PASSWORD TOGGLE
+           ───────────────────────────────────────── */
+        function togglePwd(inputId, btnId) {
+            var input  = document.getElementById(inputId);
+            var btn    = document.getElementById(btnId);
+            var hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            btn.innerHTML = hidden
+                ? '<svg width="17" height="17" fill="none" stroke="#d97bff" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                : '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        }
+
+        /* ─────────────────────────────────────────
+           SUBMIT — run all validators
+           ───────────────────────────────────────── */
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+
+            // Run every validator and collect results
+            var results = {
+                name:    validateName(),
+                age:     validateAge(),
+                gender:  validateGender(),
+                phone:   validatePhone(),
+                email:   validateEmail(),
+                pwd1:    validatePwd1(),
+                pwd2:    validatePwd2(),
+                country: validateCountry(),
+                city:    validateCity(),
+                address: validateAddress(),
+                terms:   validateTerms()
+            };
+
+            // Also make sure password rules panel is visible on pwd failure
+            if (!results.pwd1) {
+                document.getElementById('pwdRules').classList.add('visible');
+                checkPassword();
+            }
+
+            // If any field failed, block submission
+            var allValid = Object.values(results).every(Boolean);
+            if (!allValid) {
+                e.preventDefault();
+
+                // Count how many fields failed
+                var failCount = Object.values(results).filter(function(v){ return !v; }).length;
+
+                // Show a top banner
+                showBanner(failCount + ' field' + (failCount > 1 ? 's' : '') +
+                    ' need' + (failCount === 1 ? 's' : '') + ' your attention. Please fix the errors below.');
+
+                // Scroll to first red field
+                var firstErr = document.querySelector('.input-wrap.err, .terms-error.show');
+                if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        /* ─────────────────────────────────────────
+           Top error banner
+           ───────────────────────────────────────── */
+        function showBanner(msg) {
+            var old = document.getElementById('topBanner');
+            if (old) old.remove();
+
+            var el = document.createElement('div');
+            el.id = 'topBanner';
+            el.className = 'alert alert-error';
+            el.style.marginBottom = '16px';
+            el.innerHTML = '⚠️ ' + msg;
+
+            var form = document.getElementById('regForm');
+            form.insertBefore(el, form.firstChild);
+
+            setTimeout(function() { if (el.parentNode) el.remove(); }, 5000);
+        }
+
+    </script>
+
+</body>
+</html>

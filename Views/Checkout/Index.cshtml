@@ -1,0 +1,894 @@
+﻿@*
+    ═══════════════════════════════════════════════
+    Checkout/Index.cshtml
+    Shows:
+      LEFT  — Delivery address form
+      RIGHT — Order summary + payment buttons
+    ═══════════════════════════════════════════════
+*@
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Checkout";
+
+    // These come from the controller via ViewBag
+    var customer = ViewBag.Customer as testingCode.Models.Customer;
+    var cartItems = ViewBag.CartItems as List<testingCode.Models.Cart>;
+    decimal subtotal = (decimal)(ViewBag.Subtotal ?? 0m);
+    decimal shipping = (decimal)(ViewBag.Shipping ?? 0m);
+    decimal grandTotal = (decimal)(ViewBag.GrandTotal ?? 0m);
+
+    // Khalti public key — shown to frontend (safe to expose)
+    string khaltiPublicKey = "ba035adb26b6417e8350c7589f96e4f1";
+}
+
+<style>
+    /* ════════════════════════════════
+           PAGE LAYOUT
+        ════════════════════════════════ */
+    .checkout-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 48px;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 32px;
+        align-items: start;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: #9a87b8;
+        margin-bottom: 8px;
+    }
+
+        .breadcrumb a {
+            color: #9a87b8;
+            text-decoration: none;
+        }
+
+            .breadcrumb a:hover {
+                color: #b44dff;
+            }
+
+        .breadcrumb .current {
+            color: #4b0f8a;
+            font-weight: 700;
+        }
+
+    /* Page title */
+    .page-title {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #1a0533;
+        margin-bottom: 4px;
+    }
+
+        .page-title span {
+            color: #b44dff;
+        }
+
+    .page-subtitle {
+        font-size: 0.85rem;
+        color: #9a87b8;
+        margin-bottom: 0;
+    }
+
+    /* ── Shared card style ── */
+    .card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 16px rgba(108,43,217,0.06);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+    .card-header {
+        padding: 18px 24px;
+        border-bottom: 1.5px solid #f3f0ff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #1a0533;
+            margin: 0;
+        }
+
+        .card-header .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c2bd9, #b44dff);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+    .card-body {
+        padding: 24px;
+    }
+
+    /* ════════════════════════════════
+           DELIVERY FORM
+        ════════════════════════════════ */
+    .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #4b0f8a;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .field label .req {
+                color: #f43f5e;
+            }
+
+        /* Input base style */
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 11px 14px 11px 38px;
+            background: #faf8ff;
+            border: 1.5px solid #e2d8f8;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #1a0533;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+            .field input:focus,
+            .field select:focus,
+            .field textarea:focus {
+                border-color: #b44dff;
+                box-shadow: 0 0 0 3px rgba(180,77,255,0.12);
+            }
+
+        .field textarea {
+            padding-left: 38px;
+            resize: vertical;
+            min-height: 72px;
+        }
+
+    /* Icon wrapper */
+    .input-wrap {
+        position: relative;
+    }
+
+        .input-wrap .icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .input-wrap.textarea-wrap .icon {
+            top: 14px;
+            transform: none;
+        }
+
+        /* Validation states */
+        .input-wrap.ok input,
+        .input-wrap.ok select {
+            border-color: #10b981;
+        }
+
+        .input-wrap.err input,
+        .input-wrap.err select {
+            border-color: #f43f5e;
+            box-shadow: 0 0 0 3px rgba(244,63,94,0.1);
+        }
+
+    .field-err {
+        font-size: 0.72rem;
+        color: #f43f5e;
+        font-weight: 600;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .field-err.show {
+            display: flex;
+        }
+
+    /* ════════════════════════════════
+           RIGHT — ORDER SUMMARY
+        ════════════════════════════════ */
+    .summary-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 16px rgba(108,43,217,0.06);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+
+    /* Mini product row in summary */
+    .summary-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid #f3f0ff;
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+    .si-img {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f3f0ff;
+        border: 1px solid #ede8f8;
+    }
+
+        .si-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .si-img .si-noimg {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+    .si-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .si-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #1a0533;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .si-qty {
+        font-size: 0.72rem;
+        color: #9a87b8;
+        margin-top: 2px;
+    }
+
+    .si-price {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #6c2bd9;
+        flex-shrink: 0;
+    }
+
+    /* Totals section */
+    .summary-totals {
+        padding: 16px 20px;
+        border-top: 1.5px solid #f3f0ff;
+    }
+
+    .tot-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.84rem;
+        margin-bottom: 10px;
+    }
+
+        .tot-row .lbl {
+            color: #7a5fa0;
+        }
+
+        .tot-row .val {
+            font-weight: 700;
+            color: #1a0533;
+        }
+
+            .tot-row .val.free {
+                color: #10b981;
+            }
+
+    .tot-divider {
+        height: 1px;
+        background: #f3f0ff;
+        margin: 12px 0;
+    }
+
+    .tot-grand {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+    }
+
+        .tot-grand .lbl {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #1a0533;
+        }
+
+        .tot-grand .val {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #6c2bd9;
+        }
+
+    /* ════════════════════════════════
+           PAYMENT METHOD SELECTOR
+        ════════════════════════════════ */
+    .payment-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        border-top: 1.5px solid #f3f0ff;
+    }
+
+    .payment-label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #4b0f8a;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+    }
+
+    /* Each payment option card */
+    .pay-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 2px solid #e2d8f8;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #faf8ff;
+    }
+
+        .pay-option:hover {
+            border-color: #b44dff;
+            background: #f8f5ff;
+        }
+
+        .pay-option.selected {
+            border-color: #b44dff;
+            background: #f8f5ff;
+            box-shadow: 0 0 0 3px rgba(180,77,255,0.12);
+        }
+
+        .pay-option input[type="radio"] {
+            display: none;
+        }
+
+    .pay-radio-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #c9b8e8;
+        background: #fff;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .pay-option.selected .pay-radio-dot {
+        border-color: #b44dff;
+        background: #b44dff;
+    }
+
+        .pay-option.selected .pay-radio-dot::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+    .pay-logo {
+        width: 40px;
+        height: 28px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .pay-text strong {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #1a0533;
+        display: block;
+    }
+
+    .pay-text small {
+        font-size: 0.72rem;
+        color: #9a87b8;
+    }
+
+    /* ── COD icon (no external image needed) ── */
+    .pay-cod-icon {
+        width: 40px;
+        height: 28px;
+        flex-shrink: 0;
+        background: #f0fdf4;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    /* ════════════════════════════════
+           PLACE ORDER BUTTON
+        ════════════════════════════════ */
+    .btn-place-order {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(108,43,217,0.35);
+        transition: opacity 0.2s, transform 0.2s;
+        margin: 16px 20px 20px;
+        width: calc(100% - 40px);
+    }
+
+        .btn-place-order:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+    /* Khalti button — purple brand color */
+    .btn-khalti {
+        background: linear-gradient(135deg, #5C2D91, #8B44C9);
+    }
+
+    /* trust row */
+    .checkout-trust {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 14px 20px;
+        border-top: 1px solid #f3f0ff;
+        flex-wrap: wrap;
+    }
+
+        .checkout-trust span {
+            font-size: 0.72rem;
+            color: #9a87b8;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+    /* ════════════════════════════════
+           RESPONSIVE
+        ════════════════════════════════ */
+    @@media (max-width: 1024px) {
+        .checkout-page {
+            grid-template-columns: 1fr;
+            padding: 28px 20px;
+        }
+
+        .summary-card {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 580px) {
+        .field-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="checkout-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb full-width">
+        <a href="/">🏠 Home</a> ›
+        <a href="/Cart">Cart</a> ›
+        <span class="current">Checkout</span>
+    </div>
+
+    <!-- Title -->
+    <div class="full-width" style="margin-bottom:4px;">
+        <h1 class="page-title">Checkout <span>🛍️</span></h1>
+        <p class="page-subtitle">Fill in your delivery details and choose a payment method</p>
+    </div>
+
+
+    @* ════════════════════════════════════════
+       LEFT COLUMN — DELIVERY FORM
+    ════════════════════════════════════════ *@
+    <div>
+
+        <!-- ── Delivery Details Card ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="step-num">1</div>
+                <h2>Delivery Details</h2>
+            </div>
+            <div class="card-body">
+
+                @* 
+                    NOTE: This form has NO action/method.
+                    The Place Order buttons below are inside separate forms
+                    that share the same input fields via JavaScript.
+                    This keeps the form clean and flexible.
+                *@
+
+                <div class="field-row">
+                    <!-- Full Name -->
+                    <div class="field">
+                        <label>Full Name <span class="req">*</span></label>
+                        <div class="input-wrap" id="wrap-dname">
+                            <span class="icon">👤</span>
+                            <input type="text" id="delivery_name"
+                                   placeholder="Full name"
+                                   value="@(customer?.cust_name ?? "")"
+                                   oninput="validateDField('delivery_name','wrap-dname','err-dname',2)"
+                                   onblur="validateDField('delivery_name','wrap-dname','err-dname',2)" />
+                        </div>
+                        <div class="field-err" id="err-dname">⚠️ Full name is required.</div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="field">
+                        <label>Phone <span class="req">*</span></label>
+                        <div class="input-wrap" id="wrap-dphone">
+                            <span class="icon">📞</span>
+                            <input type="tel" id="delivery_phone"
+                                   placeholder="Phone number"
+                                   value="@(customer?.cust_phone ?? "")"
+                                   oninput="validateDField('delivery_phone','wrap-dphone','err-dphone',7)"
+                                   onblur="validateDField('delivery_phone','wrap-dphone','err-dphone',7)" />
+                        </div>
+                        <div class="field-err" id="err-dphone">⚠️ Valid phone number is required.</div>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <!-- Country -->
+                    <div class="field">
+                        <label>Country <span class="req">*</span></label>
+                        <div class="input-wrap" id="wrap-dcountry">
+                            <span class="icon">🌍</span>
+                            <input type="text" id="delivery_country"
+                                   placeholder="Country"
+                                   value="@(customer?.cust_country ?? "")"
+                                   oninput="validateDField('delivery_country','wrap-dcountry','err-dcountry',2)"
+                                   onblur="validateDField('delivery_country','wrap-dcountry','err-dcountry',2)" />
+                        </div>
+                        <div class="field-err" id="err-dcountry">⚠️ Country is required.</div>
+                    </div>
+
+                    <!-- City -->
+                    <div class="field">
+                        <label>City <span class="req">*</span></label>
+                        <div class="input-wrap" id="wrap-dcity">
+                            <span class="icon">🏙️</span>
+                            <input type="text" id="delivery_city"
+                                   placeholder="City"
+                                   value="@(customer?.cust_city ?? "")"
+                                   oninput="validateDField('delivery_city','wrap-dcity','err-dcity',2)"
+                                   onblur="validateDField('delivery_city','wrap-dcity','err-dcity',2)" />
+                        </div>
+                        <div class="field-err" id="err-dcity">⚠️ City is required.</div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="field full">
+                    <label>Delivery Address <span class="req">*</span></label>
+                    <div class="input-wrap textarea-wrap" id="wrap-daddress">
+                        <span class="icon">📍</span>
+                        <textarea id="delivery_address"
+                                  placeholder="Full street address, area, landmark"
+                                  oninput="validateDField('delivery_address','wrap-daddress','err-daddress',10)"
+                                  onblur="validateDField('delivery_address','wrap-daddress','err-daddress',10)">@(customer?.cust_address ?? "")</textarea>
+                    </div>
+                    <div class="field-err" id="err-daddress">⚠️ Address is required (min 10 characters).</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── Order Note (optional) ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="step-num">2</div>
+                <h2>Order Note <span style="font-weight:400;color:#9a87b8;font-size:0.8rem;">(Optional)</span></h2>
+            </div>
+            <div class="card-body" style="padding-top:16px;">
+                <div class="field">
+                    <div class="input-wrap textarea-wrap">
+                        <span class="icon">📝</span>
+                        <textarea id="order_note" placeholder="Any special instructions for your order..." style="min-height:60px;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>@* end left column *@
+
+
+    @* ════════════════════════════════════════
+       RIGHT COLUMN — ORDER SUMMARY + PAYMENT
+    ════════════════════════════════════════ *@
+    <div class="summary-card">
+
+        <!-- Items list -->
+        <div class="card-header">
+            <div class="step-num">3</div>
+            <h2>Order Summary</h2>
+        </div>
+
+        @* Loop through cart items *@
+        @if (cartItems != null)
+        {
+            foreach (var item in cartItems)
+            {
+                decimal usePrice = (Convert.ToDecimal(item.products.product_dis_price) > 0)
+                ? Convert.ToDecimal(item.products.product_dis_price)
+                : Convert.ToDecimal(item.products.product_price);
+
+                <div class="summary-item">
+                    <div class="si-img">
+                        @if (!string.IsNullOrEmpty(item.products.product_image))
+                        {
+                            <img src="~/product_image/@item.products.product_image"
+                                 alt="@item.products.product_name"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                            <div class="si-noimg" style="display:none">📦</div>
+                        }
+                        else
+                        {
+                            <div class="si-noimg">📦</div>
+                        }
+                    </div>
+                    <div class="si-info">
+                        <div class="si-name">@item.products.product_name</div>
+                        <div class="si-qty">Qty: @item.product_quantity</div>
+                    </div>
+                    <div class="si-price">Rs @((usePrice * item.product_quantity).ToString("N0"))</div>
+                </div>
+            }
+        }
+
+        <!-- Totals -->
+        <div class="summary-totals">
+            <div class="tot-row">
+                <span class="lbl">Subtotal</span>
+                <span class="val">Rs @subtotal.ToString("N0")</span>
+            </div>
+            <div class="tot-row">
+                <span class="lbl">Shipping</span>
+                <span class="val @(shipping == 0 ? "free" : "")">
+                    @(shipping == 0 ? "FREE" : "Rs " + shipping.ToString("N0"))
+                </span>
+            </div>
+            <div class="tot-divider"></div>
+            <div class="tot-grand">
+                <span class="lbl">Total</span>
+                <span class="val">Rs @grandTotal.ToString("N0")</span>
+            </div>
+        </div>
+
+        <!-- Payment Options -->
+        <div class="payment-options">
+            <div class="payment-label">Choose Payment Method</div>
+
+            @* Khalti option *@
+            <label class="pay-option selected" id="opt-khalti" onclick="selectPayment('khalti')">
+                <input type="radio" name="payMethod" value="khalti" checked />
+                <div class="pay-radio-dot"></div>
+                @* Khalti logo using their brand purple color *@
+                <div style="width:44px;height:28px;background:#5C2D91;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span style="color:#fff;font-size:0.6rem;font-weight:900;letter-spacing:-0.5px;">KHALTI</span>
+                </div>
+                <div class="pay-text">
+                    <strong>Khalti</strong>
+                    <small>Pay securely with Khalti wallet</small>
+                </div>
+            </label>
+
+            @* Cash on Delivery option *@
+            <label class="pay-option" id="opt-cod" onclick="selectPayment('cod')">
+                <input type="radio" name="payMethod" value="cod" />
+                <div class="pay-radio-dot"></div>
+                <div class="pay-cod-icon">💵</div>
+                <div class="pay-text">
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay when your order arrives</small>
+                </div>
+            </label>
+        </div>
+
+        @* ─────────────────────────────────────────────
+           PLACE ORDER BUTTONS
+           Two separate forms — one for Khalti, one for COD
+           JS shows/hides the right button based on selection
+           Both forms read delivery fields via JS before submit
+        ───────────────────────────────────────────── *@
+
+        @* KHALTI form *@
+        <form id="formKhalti" action="/Checkout/InitiateKhalti" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="delivery_name" id="k_name" />
+            <input type="hidden" name="delivery_phone" id="k_phone" />
+            <input type="hidden" name="delivery_address" id="k_address" />
+            <input type="hidden" name="delivery_city" id="k_city" />
+            <input type="hidden" name="delivery_country" id="k_country" />
+            <button type="submit" class="btn-place-order btn-khalti"
+                    onclick="return copyAndValidate()">
+                🔒 Pay with Khalti — Rs @grandTotal.ToString("N0")
+            </button>
+        </form>
+
+        @* COD form (hidden by default) *@
+        <form id="formCOD" action="/Checkout/PlaceOrderCOD" method="post" style="display:none;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="delivery_name" id="c_name" />
+            <input type="hidden" name="delivery_phone" id="c_phone" />
+            <input type="hidden" name="delivery_address" id="c_address" />
+            <input type="hidden" name="delivery_city" id="c_city" />
+            <input type="hidden" name="delivery_country" id="c_country" />
+            <button type="submit" class="btn-place-order"
+                    onclick="return copyAndValidate()">
+                💵 Place Order (Cash on Delivery)
+            </button>
+        </form>
+
+        <!-- Trust badges -->
+        <div class="checkout-trust">
+            <span>🔒 SSL Secure</span>
+            <span>✅ 100% Genuine</span>
+            <span>🔁 Easy Returns</span>
+        </div>
+
+    </div>@* end summary-card *@
+
+</div>@* end checkout-page *@
+
+
+<script>
+    // ─────────────────────────────────────────────────────
+    // Payment method selection
+    // Shows the right form button when option is clicked
+    // ─────────────────────────────────────────────────────
+    function selectPayment(method) {
+        // Toggle selected class on payment option cards
+        document.getElementById('opt-khalti').classList.toggle('selected', method === 'khalti');
+        document.getElementById('opt-cod').classList.toggle('selected', method === 'cod');
+
+        // Show/hide the correct form
+        document.getElementById('formKhalti').style.display = method === 'khalti' ? 'block' : 'none';
+        document.getElementById('formCOD').style.display    = method === 'cod'    ? 'block' : 'none';
+    }
+
+    // ─────────────────────────────────────────────────────
+    // Validate all delivery fields + copy values into the
+    // hidden form inputs before the form submits
+    // Returns false to block submission if any field is empty
+    // ─────────────────────────────────────────────────────
+    function copyAndValidate() {
+
+        // Run all validators
+        var ok1 = validateDField('delivery_name',    'wrap-dname',    'err-dname',    2);
+        var ok2 = validateDField('delivery_phone',   'wrap-dphone',   'err-dphone',   7);
+        var ok3 = validateDField('delivery_country', 'wrap-dcountry', 'err-dcountry', 2);
+        var ok4 = validateDField('delivery_city',    'wrap-dcity',    'err-dcity',    2);
+        var ok5 = validateDField('delivery_address', 'wrap-daddress', 'err-daddress', 10);
+
+        if (!ok1 || !ok2 || !ok3 || !ok4 || !ok5) {
+            // Scroll to first error
+            var firstErr = document.querySelector('.input-wrap.err');
+            if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false; // block form submit
+        }
+
+        // All valid — copy delivery values into the hidden inputs of BOTH forms
+        // so whichever form submits, it has the values
+        var name    = document.getElementById('delivery_name').value.trim();
+        var phone   = document.getElementById('delivery_phone').value.trim();
+        var address = document.getElementById('delivery_address').value.trim();
+        var city    = document.getElementById('delivery_city').value.trim();
+        var country = document.getElementById('delivery_country').value.trim();
+
+        // Copy into Khalti form hidden inputs
+        document.getElementById('k_name').value    = name;
+        document.getElementById('k_phone').value   = phone;
+        document.getElementById('k_address').value = address;
+        document.getElementById('k_city').value    = city;
+        document.getElementById('k_country').value = country;
+
+        // Copy into COD form hidden inputs
+        document.getElementById('c_name').value    = name;
+        document.getElementById('c_phone').value   = phone;
+        document.getElementById('c_address').value = address;
+        document.getElementById('c_city').value    = city;
+        document.getElementById('c_country').value = country;
+
+        return true; // allow form to submit
+    }
+
+    // ─────────────────────────────────────────────────────
+    // Field validator — shows green/red border + error msg
+    // minLen = minimum length required
+    // ─────────────────────────────────────────────────────
+    function validateDField(inputId, wrapId, errId, minLen) {
+        var val  = document.getElementById(inputId).value.trim();
+        var wrap = document.getElementById(wrapId);
+        var err  = document.getElementById(errId);
+        var ok   = val.length >= minLen;
+
+        wrap.classList.toggle('ok',  ok);
+        wrap.classList.toggle('err', !ok && val.length > 0);
+        err.classList.toggle('show', !ok && val.length > 0);
+
+        return ok;
+    }
+</script>

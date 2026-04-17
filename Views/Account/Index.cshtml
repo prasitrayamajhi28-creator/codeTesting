@@ -1,0 +1,865 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "My Account";
+}
+@model testingCode.ViewModels.AccountVM
+
+@{
+    string activeTab = TempData["ActiveTab"]?.ToString() ?? "profile";
+    string custImage = Model.Customer.customer_image;
+    string custName  = Model.Customer.cust_name;
+}
+
+<style>
+    /* ── Page wrapper ── */
+    .acc-page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 36px 20px 60px;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 26px;
+        align-items: start;
+    }
+
+    /* ── Sidebar ── */
+    .acc-sidebar {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 14px rgba(108,43,217,0.06);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+
+    /* Profile card inside sidebar */
+    .acc-profile-card {
+        background: linear-gradient(135deg, #2d0a5a, #6c2bd9);
+        padding: 24px 20px;
+        text-align: center;
+        position: relative;
+    }
+    .acc-avatar-wrap {
+        position: relative;
+        width: 80px; height: 80px;
+        margin: 0 auto 12px;
+    }
+    .acc-avatar {
+        width: 80px; height: 80px;
+        border-radius: 50%; object-fit: cover;
+        border: 3px solid rgba(255,255,255,0.5);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .acc-avatar-edit {
+        position: absolute; bottom: 0; right: 0;
+        width: 26px; height: 26px;
+        background: #b44dff; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; border: 2px solid #fff;
+        font-size: 0.7rem; color: #fff;
+        transition: background 0.2s;
+    }
+    .acc-avatar-edit:hover { background: #6c2bd9; }
+    .acc-profile-name {
+        font-size: 0.95rem; font-weight: 800; color: #fff; margin-bottom: 2px;
+    }
+    .acc-profile-email {
+        font-size: 0.72rem; color: rgba(255,255,255,0.65); margin-bottom: 12px;
+    }
+
+    /* Stats row */
+    .acc-stats {
+        display: flex; justify-content: center; gap: 0;
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px; overflow: hidden;
+    }
+    .acc-stat {
+        flex: 1; padding: 8px 4px; text-align: center;
+        border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .acc-stat:last-child { border-right: none; }
+    .acc-stat-num   { font-size: 1rem; font-weight: 800; color: #fff; }
+    .acc-stat-label { font-size: 0.6rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Sidebar nav */
+    .acc-nav { padding: 10px 10px 14px; }
+    .acc-nav-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px; border-radius: 12px;
+        font-size: 0.85rem; font-weight: 600; color: #4b0f8a;
+        cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+        text-decoration: none; border: none; background: none; width: 100%;
+        text-align: left;
+    }
+    .acc-nav-item:hover { background: #f5f0ff; }
+    .acc-nav-item.active { background: #6c2bd9; color: #fff; }
+    .acc-nav-item.active .acc-nav-icon { color: #fff; }
+    .acc-nav-icon { width: 20px; text-align: center; color: #b44dff; font-size: 0.9rem; }
+    .acc-nav-badge {
+        margin-left: auto; font-size: 0.65rem; font-weight: 700;
+        background: #ede8f8; color: #6c2bd9;
+        padding: 2px 8px; border-radius: 20px;
+    }
+    .acc-nav-item.active .acc-nav-badge { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* Logout */
+    .acc-logout {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px; margin: 0 10px 10px;
+        border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+        color: #ef4444; cursor: pointer; text-decoration: none;
+        transition: background 0.15s;
+    }
+    .acc-logout:hover { background: #fef2f2; }
+
+    /* ── Main content ── */
+    .acc-main { min-width: 0; }
+
+    /* Tab panel */
+    .acc-panel { display: none; }
+    .acc-panel.active { display: block; }
+
+    /* Panel card */
+    .acc-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 14px rgba(108,43,217,0.06);
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+    .acc-card-header {
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        padding: 16px 22px;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .acc-card-header h2 {
+        font-size: 0.95rem; font-weight: 800; color: #fff;
+    }
+    .acc-card-body { padding: 24px; }
+
+    /* ── Form fields ── */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label {
+        font-size: 0.75rem; font-weight: 700; color: #6b7280;
+        text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px 14px;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 12px;
+        font-size: 0.88rem; color: #1a0533;
+        background: #faf8ff; outline: none;
+        transition: border-color 0.2s;
+        font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: #b44dff; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    /* Buttons */
+    .btn-save {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 11px 28px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff; border: none; border-radius: 12px;
+        font-size: 0.88rem; font-weight: 700; cursor: pointer;
+        box-shadow: 0 4px 16px rgba(108,43,217,0.35);
+        transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-save:hover { opacity: 0.87; transform: translateY(-1px); }
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 11px 20px;
+        background: #fff; color: #6b7280;
+        border: 1.5px solid #e2d8f8; border-radius: 12px;
+        font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: #f9f7ff; }
+    .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+
+    /* ── Photo upload ── */
+    .photo-upload-area {
+        border: 2px dashed #d8c8f8; border-radius: 14px;
+        padding: 28px; text-align: center;
+        background: #faf8ff; cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .photo-upload-area:hover { border-color: #b44dff; background: #f5f0ff; }
+    .photo-upload-area input { display: none; }
+    .photo-upload-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .photo-upload-text { font-size: 0.85rem; color: #6b7280; }
+    .photo-upload-text strong { color: #6c2bd9; }
+    .photo-preview {
+        display: none; margin-top: 16px;
+        padding: 12px; background: #f0e8ff;
+        border-radius: 10px;
+        align-items: center; gap: 12px;
+    }
+    .photo-preview img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .photo-preview-info { flex: 1; text-align: left; }
+    .photo-preview-name { font-size: 0.82rem; font-weight: 700; color: #1a0533; }
+    .photo-preview-size { font-size: 0.72rem; color: #9a87b8; }
+    .photo-preview-clear {
+        background: none; border: none; cursor: pointer;
+        color: #9a87b8; font-size: 1.1rem; transition: color 0.2s;
+    }
+    .photo-preview-clear:hover { color: #ef4444; }
+
+    /* Current photo display */
+    .current-photo {
+        display: flex; align-items: center; gap: 14px;
+        padding: 14px; background: #faf8ff;
+        border-radius: 12px; border: 1.5px solid #ede8f8;
+        margin-bottom: 16px;
+    }
+    .current-photo img {
+        width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+        border: 2px solid #d8c8f8;
+    }
+    .current-photo-info { flex: 1; }
+    .current-photo-label { font-size: 0.72rem; color: #9a87b8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .current-photo-name { font-size: 0.88rem; font-weight: 700; color: #1a0533; }
+
+    /* ── Password strength ── */
+    .pwd-rules { margin-top: 8px; display: none; }
+    .pwd-rule {
+        font-size: 0.75rem; display: flex; align-items: center; gap: 6px;
+        color: #9ca3af; margin-bottom: 3px; transition: color 0.2s;
+    }
+    .pwd-rule.pass { color: #10b981; }
+    .pwd-rule .rule-dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: #d1d5db; flex-shrink: 0; transition: background 0.2s;
+    }
+    .pwd-rule.pass .rule-dot { background: #10b981; }
+    .pwd-strength { height: 4px; border-radius: 4px; background: #e2d8f8; margin: 8px 0 4px; overflow: hidden; }
+    .pwd-strength-bar { height: 100%; border-radius: 4px; width: 0; transition: width 0.3s, background 0.3s; }
+
+    /* ── Orders ── */
+    .order-card {
+        border: 1.5px solid #ede8f8; border-radius: 16px;
+        overflow: hidden; margin-bottom: 14px; transition: box-shadow 0.2s;
+    }
+    .order-card:hover { box-shadow: 0 6px 20px rgba(108,43,217,0.1); }
+    .order-card-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px; background: #faf8ff;
+        border-bottom: 1px solid #f0e8ff; flex-wrap: wrap; gap: 8px;
+    }
+    .order-id { font-size: 0.82rem; font-weight: 800; color: #6c2bd9; }
+    .order-date { font-size: 0.75rem; color: #9a87b8; }
+    .order-badges { display: flex; gap: 6px; }
+    .badge {
+        font-size: 0.68rem; font-weight: 700;
+        padding: 3px 10px; border-radius: 20px;
+    }
+    .badge-paid       { background: rgba(16,185,129,0.12); color: #059669; }
+    .badge-pending    { background: rgba(245,158,11,0.12); color: #d97706; }
+    .badge-failed     { background: rgba(239,68,68,0.12);  color: #dc2626; }
+    .badge-processing { background: rgba(99,102,241,0.12); color: #4f46e5; }
+    .badge-delivered  { background: rgba(16,185,129,0.12); color: #059669; }
+    .badge-shipped    { background: rgba(59,130,246,0.12); color: #2563eb; }
+    .badge-cancelled  { background: rgba(239,68,68,0.12);  color: #dc2626; }
+
+    .order-products {
+        padding: 12px 18px; display: flex; align-items: center;
+        gap: 10px; flex-wrap: wrap;
+    }
+    .order-product-img {
+        width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+        border: 1.5px solid #ede8f8;
+    }
+    .order-product-more {
+        width: 44px; height: 44px; border-radius: 10px;
+        background: #f0e8ff; color: #6c2bd9;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.72rem; font-weight: 800;
+    }
+    .order-total {
+        margin-left: auto; font-size: 1rem; font-weight: 800; color: #6c2bd9;
+    }
+
+    .order-empty {
+        text-align: center; padding: 48px 20px;
+    }
+    .order-empty-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+    .order-empty h3 { font-size: 1.1rem; font-weight: 800; color: #1a0533; margin-bottom: 8px; }
+    .order-empty p { font-size: 0.85rem; color: #9a87b8; margin-bottom: 18px; }
+    .btn-shop {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 10px 24px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff; text-decoration: none; border-radius: 12px;
+        font-size: 0.85rem; font-weight: 700;
+    }
+
+    /* ── Wishlist grid ── */
+    .wl-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 14px;
+    }
+    .wl-mini-card {
+        border-radius: 14px; border: 1.5px solid #ede8f8;
+        overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+        background: #fff;
+    }
+    .wl-mini-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(108,43,217,0.12); }
+    .wl-mini-img { width: 100%; height: 120px; object-fit: cover; display: block; }
+    .wl-mini-body { padding: 10px; }
+    .wl-mini-name { font-size: 0.78rem; font-weight: 700; color: #1a0533; margin-bottom: 4px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .wl-mini-price { font-size: 0.82rem; font-weight: 800; color: #6c2bd9; }
+    .btn-view-all {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 9px 20px; margin-top: 16px;
+        border: 1.5px solid #d8c8f8; border-radius: 12px;
+        color: #6c2bd9; font-size: 0.82rem; font-weight: 700;
+        text-decoration: none; transition: background 0.2s;
+    }
+    .btn-view-all:hover { background: #f5f0ff; }
+
+    /* ── Responsive ── */
+    @@media (max-width: 860px) {
+        .acc-page { grid-template-columns: 1fr; }
+        .acc-sidebar { position: static; }
+        .acc-profile-card { padding: 18px; }
+        .acc-avatar-wrap { width: 64px; height: 64px; }
+        .acc-avatar { width: 64px; height: 64px; }
+    }
+    @@media (max-width: 580px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .acc-page { padding: 16px 12px 40px; }
+    }
+</style>
+
+<!-- Breadcrumb -->
+<div style="max-width:1180px;margin:0 auto;padding:20px 20px 0;font-size:0.8rem;color:#9a87b8;">
+    <a href="/" style="color:#9a87b8;text-decoration:none;">🏠 Home</a> ›
+    <span style="color:#4b0f8a;font-weight:700;">My Account</span>
+</div>
+
+<div class="acc-page">
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="acc-sidebar">
+
+        <!-- Profile card -->
+        <div class="acc-profile-card">
+            <div class="acc-avatar-wrap">
+                <img src="~/customer_image/@custImage"
+                     alt="@custName"
+                     class="acc-avatar"
+                     onerror="this.src='/images/no-image.png'" />
+                <div class="acc-avatar-edit" onclick="switchTab('photo')" title="Change photo">✏️</div>
+            </div>
+            <div class="acc-profile-name">@custName</div>
+            <div class="acc-profile-email">@Model.Customer.cust_email</div>
+            <div class="acc-stats">
+                <div class="acc-stat">
+                    <div class="acc-stat-num">@Model.TotalOrders</div>
+                    <div class="acc-stat-label">Orders</div>
+                </div>
+                <div class="acc-stat">
+                    <div class="acc-stat-num">@Model.TotalWishlist</div>
+                    <div class="acc-stat-label">Saved</div>
+                </div>
+                <div class="acc-stat">
+                    <div class="acc-stat-num">Rs @((Model.TotalSpent/1000).ToString("N0"))k</div>
+                    <div class="acc-stat-label">Spent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nav -->
+        <div class="acc-nav">
+            <button class="acc-nav-item @(activeTab=="profile"?"active":"")" onclick="switchTab('profile')">
+                <span class="acc-nav-icon">👤</span> Profile
+            </button>
+            <button class="acc-nav-item @(activeTab=="orders"?"active":"")" onclick="switchTab('orders')">
+                <span class="acc-nav-icon">📦</span> My Orders
+                @if (Model.TotalOrders > 0)
+                {
+                    <span class="acc-nav-badge">@Model.TotalOrders</span>
+                }
+            </button>
+            <button class="acc-nav-item @(activeTab=="wishlist"?"active":"")" onclick="switchTab('wishlist')">
+                <span class="acc-nav-icon">🤍</span> Wishlist
+                @if (Model.TotalWishlist > 0)
+                {
+                    <span class="acc-nav-badge">@Model.TotalWishlist</span>
+                }
+            </button>
+            <button class="acc-nav-item @(activeTab=="photo"?"active":"")" onclick="switchTab('photo')">
+                <span class="acc-nav-icon">📷</span> Profile Photo
+            </button>
+            <button class="acc-nav-item @(activeTab=="password"?"active":"")" onclick="switchTab('password')">
+                <span class="acc-nav-icon">🔒</span> Password
+            </button>
+        </div>
+
+        <a href="@Url.Action("Logout","Home")" class="acc-logout">
+            <span>🚪</span> Sign Out
+        </a>
+
+    </aside>
+
+    <!-- ══ MAIN ══ -->
+    <main class="acc-main">
+
+        @* ── PROFILE TAB ── *@
+        <div class="acc-panel @(activeTab=="profile"?"active":"")" id="tab-profile">
+            <div class="acc-card">
+                <div class="acc-card-header">
+                    <span>👤</span>
+                    <h2>Personal Information</h2>
+                </div>
+                <div class="acc-card-body">
+                    <form method="post" action="/Account/UpdateProfile">
+                        @Html.AntiForgeryToken()
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" name="cust_name"
+                                       value="@Model.Customer.cust_name"
+                                       placeholder="Your full name" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="cust_email"
+                                       value="@Model.Customer.cust_email"
+                                       placeholder="your@email.com" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="text" name="cust_phone"
+                                       value="@Model.Customer.cust_phone"
+                                       placeholder="+977 98XXXXXXXX" />
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select name="cust_gender">
+                                    <option value="Male"   @@(Model.Customer.cust_gender=="Male"  ?"selected":"")>Male</option>
+                                    <option value="Female" @@(Model.Customer.cust_gender=="Female"?"selected":"")>Female</option>
+                                    <option value="Other"  @@(Model.Customer.cust_gender=="Other" ?"selected":"")>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" name="cust_age"
+                                       value="@Model.Customer.cust_age"
+                                       min="10" max="100" />
+                            </div>
+                            <div class="form-group">
+                                <label>Country</label>
+                                <input type="text" name="cust_country"
+                                       value="@Model.Customer.cust_country"
+                                       placeholder="Nepal" />
+                            </div>
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" name="cust_city"
+                                       value="@Model.Customer.cust_city"
+                                       placeholder="Kathmandu" />
+                            </div>
+                            <div class="form-group form-full">
+                                <label>Address</label>
+                                <textarea name="cust_address" placeholder="Your delivery address">@Model.Customer.cust_address</textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save">💾 Save Changes</button>
+                            <button type="reset" class="btn-cancel">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @* ── ORDERS TAB ── *@
+        <div class="acc-panel @(activeTab=="orders"?"active":"")" id="tab-orders">
+            <div class="acc-card">
+                <div class="acc-card-header">
+                    <span>📦</span>
+                    <h2>My Orders (@Model.TotalOrders)</h2>
+                </div>
+                <div class="acc-card-body">
+                    @if (Model.Orders.Any())
+                    {
+                        foreach (var order in Model.Orders)
+                        {
+                            <div class="order-card">
+                                <div class="order-card-header">
+                                    <div>
+                                        <div class="order-id">Order #@order.order_id</div>
+                                        <div class="order-date">@order.order_date.ToString("MMM dd, yyyy · hh:mm tt")</div>
+                                    </div>
+                                    <div class="order-badges">
+                                        @{
+                                            string ps = order.payment_status ?? "Pending";
+                                            string ds = order.delivery_status ?? "Processing";
+                                        }
+                                        <span class="badge badge-@ps.ToLower()">@ps</span>
+                                        <span class="badge badge-@ds.ToLower()">@ds</span>
+                                    </div>
+                                </div>
+                                <div class="order-products">
+                                    @{
+                                        int shown = 0;
+                                        int total = order.orderItems?.Count ?? 0;
+                                    }
+                                    @if (order.orderItems != null)
+                                    {
+                                        foreach (var oi in order.orderItems.Take(4))
+                                        {
+                                            shown++;
+                                            <img src="~/product_image/@oi.product?.product_image"
+                                                 class="order-product-img"
+                                                 onerror="this.src='/images/no-image.png'"
+                                                 title="@oi.product?.product_name"
+                                                 alt="@oi.product?.product_name" />
+                                        }
+                                        if (total > 4)
+                                        {
+                                            <div class="order-product-more">+@(total-4)</div>
+                                        }
+                                    }
+                                    <div class="order-total">Rs @order.total_amount.ToString("N0")</div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="order-empty">
+                            <span class="order-empty-icon">📦</span>
+                            <h3>No orders yet</h3>
+                            <p>You haven't placed any orders yet. Start shopping!</p>
+                            <a href="@Url.Action("Shop","Home")" class="btn-shop">🛍️ Shop Now</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ── WISHLIST TAB ── *@
+        <div class="acc-panel @(activeTab=="wishlist"?"active":"")" id="tab-wishlist">
+            <div class="acc-card">
+                <div class="acc-card-header">
+                    <span>🤍</span>
+                    <h2>My Wishlist (@Model.TotalWishlist items)</h2>
+                </div>
+                <div class="acc-card-body">
+                    @if (Model.WishlistItems.Any())
+                    {
+                        <div class="wl-mini-grid">
+                            @foreach (var w in Model.WishlistItems)
+                            {
+                                decimal raw = Convert.ToDecimal(w.product?.product_price ?? "0");
+                                decimal dis = Convert.ToDecimal(w.product?.product_dis_price ?? "0");
+                                decimal show = dis > 0 && dis < raw ? dis : raw;
+
+                                <div class="wl-mini-card">
+                                    <img src="~/product_image/@w.product?.product_image"
+                                         class="wl-mini-img"
+                                         onerror="this.src='/images/no-image.png'"
+                                         alt="@w.product?.product_name" />
+                                    <div class="wl-mini-body">
+                                        <div class="wl-mini-name">@w.product?.product_name</div>
+                                        <div class="wl-mini-price">Rs @show.ToString("N0")</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        if (Model.TotalWishlist > 6)
+                        {
+                            <a href="/Wishlist/Index" class="btn-view-all">
+                                View all @Model.TotalWishlist items →
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="order-empty">
+                            <span class="order-empty-icon">🤍</span>
+                            <h3>Wishlist is empty</h3>
+                            <p>Save products you love by clicking the heart icon.</p>
+                            <a href="@Url.Action("Shop","Home")" class="btn-shop">🛍️ Browse Products</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ── PHOTO TAB ── *@
+        <div class="acc-panel @(activeTab=="photo"?"active":"")" id="tab-photo">
+            <div class="acc-card">
+                <div class="acc-card-header">
+                    <span>📷</span>
+                    <h2>Profile Photo</h2>
+                </div>
+                <div class="acc-card-body">
+                    <!-- Current photo -->
+                    <div class="current-photo">
+                        <img src="~/customer_image/@custImage"
+                             alt="Current photo"
+                             onerror="this.src='/images/no-image.png'" />
+                        <div class="current-photo-info">
+                            <div class="current-photo-label">Current Photo</div>
+                            <div class="current-photo-name">@custName</div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="/Account/ChangePhoto" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Upload area -->
+                        <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+                            <input type="file" id="photoInput" name="customer_image"
+                                   accept="image/*" onchange="previewPhoto(this)" />
+                            <div class="photo-upload-icon">📸</div>
+                            <div class="photo-upload-text">
+                                <strong>Click to upload</strong> a new photo<br />
+                                <span style="font-size:0.75rem;">JPG, PNG, WebP up to 5MB</span>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="photo-preview" id="photoPreview">
+                            <img id="photoPreviewImg" src="" alt="Preview" />
+                            <div class="photo-preview-info">
+                                <div class="photo-preview-name" id="photoPreviewName"></div>
+                                <div class="photo-preview-size" id="photoPreviewSize"></div>
+                            </div>
+                            <button type="button" class="photo-preview-clear" onclick="clearPhoto()">✕</button>
+                        </div>
+
+                        <div class="form-actions" style="margin-top:16px;">
+                            <button type="submit" class="btn-save">📷 Update Photo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @* ── PASSWORD TAB ── *@
+        <div class="acc-panel @(activeTab=="password"?"active":"")" id="tab-password">
+            <div class="acc-card">
+                <div class="acc-card-header">
+                    <span>🔒</span>
+                    <h2>Change Password</h2>
+                </div>
+                <div class="acc-card-body">
+                    <form method="post" action="/Account/ChangePassword" onsubmit="return validatePwd()">
+                        @Html.AntiForgeryToken()
+                        <div class="form-grid" style="grid-template-columns:1fr;">
+
+                            <!-- Current password -->
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <div style="position:relative;">
+                                    <input type="password" id="currentPwd" name="current_password"
+                                           placeholder="Enter current password" required
+                                           style="padding-right:44px;" />
+                                    <button type="button" onclick="togglePwd('currentPwd',this)"
+                                            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a87b8;">👁</button>
+                                </div>
+                            </div>
+
+                            <!-- New password -->
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <div style="position:relative;">
+                                    <input type="password" id="newPwd" name="new_password"
+                                           placeholder="Min 6 chars, 1 uppercase, 1 number, 1 special"
+                                           oninput="checkPwdStrength(this.value)"
+                                           required style="padding-right:44px;" />
+                                    <button type="button" onclick="togglePwd('newPwd',this)"
+                                            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a87b8;">👁</button>
+                                </div>
+                                <!-- Strength bar -->
+                                <div class="pwd-strength" id="pwdStrengthBar" style="display:none;">
+                                    <div class="pwd-strength-bar" id="pwdStrengthFill"></div>
+                                </div>
+                                <!-- Rules -->
+                                <div class="pwd-rules" id="pwdRules">
+                                    <div class="pwd-rule" id="rule-len"><span class="rule-dot"></span> At least 6 characters</div>
+                                    <div class="pwd-rule" id="rule-up"><span class="rule-dot"></span> At least 1 uppercase letter</div>
+                                    <div class="pwd-rule" id="rule-num"><span class="rule-dot"></span> At least 1 number</div>
+                                    <div class="pwd-rule" id="rule-sp"><span class="rule-dot"></span> At least 1 special character (!&#64;#$%)</div>
+                                </div>
+                            </div>
+
+                            <!-- Confirm password -->
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <div style="position:relative;">
+                                    <input type="password" id="confirmPwd" name="confirm_password"
+                                           placeholder="Repeat new password"
+                                           oninput="checkConfirm()"
+                                           required style="padding-right:44px;" />
+                                    <button type="button" onclick="togglePwd('confirmPwd',this)"
+                                            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a87b8;">👁</button>
+                                </div>
+                                <div id="confirmMsg" style="font-size:0.75rem;margin-top:4px;"></div>
+                            </div>
+
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save">🔒 Change Password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // ── Tab switching ──
+    function switchTab(tab) {
+        // Hide all panels
+        document.querySelectorAll('.acc-panel').forEach(function (p) {
+            p.classList.remove('active');
+        });
+        // Remove active from all nav items
+        document.querySelectorAll('.acc-nav-item').forEach(function (n) {
+            n.classList.remove('active');
+        });
+        // Show selected panel
+        var panel = document.getElementById('tab-' + tab);
+        if (panel) panel.classList.add('active');
+        // Activate nav item
+        document.querySelectorAll('.acc-nav-item').forEach(function (n) {
+            if (n.getAttribute('onclick') === "switchTab('" + tab + "')") {
+                n.classList.add('active');
+            }
+        });
+    }
+
+    // ── Photo preview ──
+    function previewPhoto(input) {
+        var file    = input.files[0];
+        var preview = document.getElementById('photoPreview');
+        var img     = document.getElementById('photoPreviewImg');
+        var name    = document.getElementById('photoPreviewName');
+        var size    = document.getElementById('photoPreviewSize');
+
+        if (!file) return;
+
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            name.textContent = file.name;
+            size.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            preview.style.display = 'flex';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+        document.getElementById('photoInput').value = '';
+        document.getElementById('photoPreview').style.display = 'none';
+    }
+
+    // ── Password show/hide ──
+    function togglePwd(id, btn) {
+        var input = document.getElementById(id);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btn.textContent = '👁';
+        }
+    }
+
+    // ── Password strength ──
+    function checkPwdStrength(val) {
+        var bar   = document.getElementById('pwdStrengthBar');
+        var fill  = document.getElementById('pwdStrengthFill');
+        var rules = document.getElementById('pwdRules');
+
+        bar.style.display   = val.length > 0 ? 'block' : 'none';
+        rules.style.display = val.length > 0 ? 'block' : 'none';
+
+        var len = val.length >= 6;
+        var up  = /[A-Z]/.test(val);
+        var num = /[0-9]/.test(val);
+     var sp  = /[!@@#$%^&*(),.?":{}|<>]/.test(val);
+
+        setRule('rule-len', len);
+        setRule('rule-up',  up);
+        setRule('rule-num', num);
+        setRule('rule-sp',  sp);
+
+        var score = [len, up, num, sp].filter(Boolean).length;
+        var pct   = score * 25;
+        var color = score <= 1 ? '#ef4444' : score === 2 ? '#f59e0b' : score === 3 ? '#3b82f6' : '#10b981';
+        fill.style.width      = pct + '%';
+        fill.style.background = color;
+    }
+
+    function setRule(id, pass) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('pass', pass);
+    }
+
+    // ── Confirm password match ──
+    function checkConfirm() {
+        var np  = document.getElementById('newPwd').value;
+        var cp  = document.getElementById('confirmPwd').value;
+        var msg = document.getElementById('confirmMsg');
+        if (!cp) { msg.textContent = ''; return; }
+        if (np === cp) {
+            msg.textContent = '✓ Passwords match';
+            msg.style.color = '#10b981';
+        } else {
+            msg.textContent = '✕ Passwords do not match';
+            msg.style.color = '#ef4444';
+        }
+    }
+
+    // ── Validate password form before submit ──
+    function validatePwd() {
+        var np = document.getElementById('newPwd').value;
+        var cp = document.getElementById('confirmPwd').value;
+
+        if (np.length < 6) {
+            alert('Password must be at least 6 characters.');
+            return false;
+        }
+        if (!/[A-Z]/.test(np)) {
+            alert('Password must contain at least 1 uppercase letter.');
+            return false;
+        }
+        if (!/[0-9]/.test(np)) {
+            alert('Password must contain at least 1 number.');
+            return false;
+        }
+        if (!/[!@@#$%^&*(),.?":{}|<>]/.test(np)) {
+            alert('Password must contain at least 1 special character.');
+            return false;
+        }
+        if (np !== cp) {
+            alert('New passwords do not match.');
+            return false;
+        }
+        return true;
+    }
+</script>

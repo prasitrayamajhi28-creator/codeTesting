@@ -1,0 +1,113 @@
+﻿@model List<testingCode.Models.Product>
+
+<div class="product-grid" id="productGrid">
+    @foreach (var pro in Model)
+    {
+        @* ── Real discount % ── *@
+        decimal oldPrice = 0, newPrice = 0;
+        decimal.TryParse(pro.product_price, out oldPrice);
+        decimal.TryParse(pro.product_dis_price, out newPrice);
+        int discountPct = (oldPrice > 0 && newPrice > 0 && oldPrice > newPrice)
+        ? (int)Math.Round((oldPrice - newPrice) / oldPrice * 100)
+        : 0;
+
+        @* ── Real rating from ViewBag ── *@
+        var reviews = ViewBag.Reviews as Dictionary<int, (double Avg, int Count)>;
+        double avgRating = 0;
+        int reviewCount = 0;
+        if (reviews != null && reviews.ContainsKey(pro.product_id))
+        {
+            avgRating = reviews[pro.product_id].Avg;
+            reviewCount = reviews[pro.product_id].Count;
+        }
+
+        <div class="prod-card" data-cat="@pro.category.cat_name">
+            <div class="prod-img-wrap">
+                <img src="~/product_image/@pro.product_image"
+                     onerror="this.src='/images/no-image.png'"
+                     alt="@pro.product_name"
+                     class="prod-img" />
+
+                @if (discountPct > 0)
+                {
+                    <span class="prod-badge badge-sale">-@discountPct%</span>
+                }
+
+                <div class="prod-overlay">
+                    <button class="overlay-btn wl-heart"
+                            id="heart_@pro.product_id"
+                            onclick="addToWishlist(@pro.product_id, this)"
+                            title="Save to wishlist">
+                        🤍
+                    </button>
+                    <a href="@Url.Action("QuickView", "Home", new { id = pro.product_id })" class="overlay-btn-main">
+                        Quick View
+                    </a>
+                    <button class="overlay-btn" onclick="addToCart(@pro.product_id, this)">
+                        🛒
+                    </button>
+                </div>
+            </div>
+
+            <div class="prod-info">
+                <span class="prod-cat">@pro.product_description</span>
+                <h4 class="prod-name">@pro.product_name</h4>
+
+                <div class="prod-rating">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Math.Floor(avgRating))
+                        {
+                            <span style="color:#f59e0b;">★</span>
+                        }
+                        else if (i - avgRating < 1 && i - avgRating > 0)
+                        {
+                            <span style="color:#f59e0b;opacity:0.55;">★</span>
+                        }
+                        else
+                        {
+                            <span style="color:#d1d5db;">★</span>
+                        }
+                    }
+                    @if (reviewCount > 0)
+                    {
+                        <small>(@reviewCount)</small>
+                    }
+                    else
+                    {
+                        <small style="color:#9ca3af;">No reviews yet</small>
+                    }
+                </div>
+
+                <div class="prod-price">
+                    @if (discountPct > 0)
+                    {
+                        <span class="price-old">Rs.@pro.product_price</span>
+                        <span class="price-new">Rs.@pro.product_dis_price</span>
+                    }
+                    else
+                    {
+                        <span class="price-new">Rs.@pro.product_price</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+        fetch('/Wishlist/GetWishlistIds')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.ids) return;
+                data.ids.forEach(function (pid) {
+                    var btn = document.getElementById('heart_' + pid);
+                    if (btn) {
+                        btn.textContent = '❤️';
+                        btn.title = 'Already in wishlist';
+                    }
+                });
+            })
+            .catch(function () {});
+    });
+</script>

@@ -1,0 +1,157 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model List<Category>
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Page Header ── -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Categories</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <i class="fa fa-tags text-indigo-400 mr-1 text-xs"></i>
+                Manage your product categories
+            </p>
+        </div>
+        <a asp-controller="Admin" asp-action="addCategory"
+           class="inline-flex items-center justify-center gap-2
+                  bg-indigo-600 hover:bg-indigo-700 text-white
+                  px-4 py-2.5 rounded-xl font-semibold text-sm
+                  shadow-md shadow-indigo-200 dark:shadow-indigo-900/40
+                  transition-all duration-200 whitespace-nowrap flex-shrink-0">
+            <i class="fa fa-plus text-xs"></i> Add Category
+        </a>
+    </div>
+
+    <!-- ── Category Table Card ── -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+        <!-- Card header -->
+        <div class="flex items-center justify-between px-5 sm:px-6 py-4
+                    border-b border-gray-100 dark:border-slate-600
+                    bg-gray-50 dark:bg-slate-800/50">
+            <div class="flex items-center gap-3">
+                <div style="width:32px;height:32px;border-radius:10px;
+                             background:#e0e7ff;display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-tags" style="color:#4f46e5;font-size:13px;"></i>
+                </div>
+                <h2 class="font-bold text-gray-800 dark:text-white text-sm sm:text-base">
+                    All Categories
+                </h2>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full
+                         bg-indigo-100 dark:bg-indigo-900/40
+                         text-indigo-700 dark:text-indigo-300">
+                @Model.Count @(Model.Count == 1 ? "category" : "categories")
+            </span>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-50 dark:bg-slate-800/40
+                               text-gray-500 dark:text-gray-400
+                               text-[11px] uppercase tracking-wide">
+                        <th class="text-center px-5 py-3 font-semibold w-16">#</th>
+                        <th class="text-left px-5 py-3 font-semibold">Category Name</th>
+                        <th class="text-center px-5 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 dark:divide-slate-600">
+
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="3">
+                                <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
+                                    <div style="width:60px;height:60px;border-radius:16px;
+                                                    background:#f1f5f9;display:flex;align-items:center;
+                                                    justify-content:center;margin-bottom:12px;">
+                                        <i class="fa fa-tags" style="font-size:24px;color:#cbd5e1;"></i>
+                                    </div>
+                                    <h3 class="text-base font-bold text-gray-700 dark:text-gray-300 mb-1">
+                                        No categories yet
+                                    </h3>
+                                    <p class="text-sm text-gray-400 dark:text-gray-500 mb-4">
+                                        Add your first category to get started.
+                                    </p>
+                                    <a asp-controller="Admin" asp-action="addCategory"
+                                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
+                                                  bg-indigo-600 hover:bg-indigo-700 text-white transition-all">
+                                        <i class="fa fa-plus text-xs"></i> Add Category
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        int index = 1;
+                        @foreach (var cat in Model)
+                        {
+                            <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+
+                                <!-- Index -->
+                                <td class="px-5 py-3.5 text-center">
+                                    <span style="display:inline-flex;align-items:center;justify-content:center;
+                                                         width:28px;height:28px;border-radius:8px;
+                                                         background:#e0e7ff;color:#4338ca;
+                                                         font-size:11px;font-weight:800;font-family:'Outfit',sans-serif;">
+                                        @index
+                                    </span>
+                                </td>
+
+                                <!-- Name -->
+                                <td class="px-5 py-3.5">
+                                    <div class="flex items-center gap-3">
+                                        <div style="width:36px;height:36px;border-radius:10px;
+                                                             background:linear-gradient(135deg,#4f46e5,#7c3aed);
+                                                             display:flex;align-items:center;justify-content:center;
+                                                             flex-shrink:0;">
+                                            <i class="fa fa-tag" style="color:#fff;font-size:12px;"></i>
+                                        </div>
+                                        <span class="font-semibold text-gray-800 dark:text-gray-200">
+                                            @cat.cat_name
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-5 py-3.5 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="@Url.Action("updateCategory", "Admin", new { id = cat.cat_id })"
+                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                                          bg-amber-100 dark:bg-amber-900/30
+                                                          border border-amber-200 dark:border-amber-700
+                                                          text-amber-700 dark:text-amber-300
+                                                          hover:bg-amber-500 hover:text-white hover:border-amber-500
+                                                          dark:hover:bg-amber-500 dark:hover:text-white
+                                                          transition-all duration-150">
+                                            <i class="fa fa-edit" style="font-size:10px;"></i> Update
+                                        </a>
+                                        <a href="@Url.Action("deleteConfirmCategory", "Admin", new { id = cat.cat_id })"
+                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                                          bg-rose-100 dark:bg-rose-900/30
+                                                          border border-rose-200 dark:border-rose-700
+                                                          text-rose-600 dark:text-rose-400
+                                                          hover:bg-rose-600 hover:text-white hover:border-rose-600
+                                                          dark:hover:bg-rose-600 dark:hover:text-white
+                                                          transition-all duration-150">
+                                            <i class="fa fa-trash" style="font-size:10px;"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+
+                            </tr>
+                            index++;
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,582 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title — My-Shop</title>
+    <link href="~/css/customerLayout.css" rel="stylesheet" />
+</head>
+<body class="nav-body">
+
+    <header>
+        <!-- Top Info Bar -->
+        <div class="top-bar">
+            <span>📦 Free shipping on orders over Rs 5000 &nbsp;|&nbsp; 🔁 Easy 30-day returns</span>
+            <div class="top-links">
+                <a href="#">Track Order</a>
+                <a href="#">Help</a>
+                <a href="#">Store Locator</a>
+            </div>
+        </div>
+
+        <!-- Main Navbar -->
+        <div class="navbar">
+            <a href="/" class="logo">My<span>Shop</span></a>
+
+            <!-- ── Functional Search Box ── -->
+            <div class="search-box">
+                <select id="navSearchCat">
+                    <option value="all">All</option>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var cat in ViewBag.Categories as List<string>)
+                        {
+                            <option value="@cat.ToLower()">@cat</option>
+                        }
+                    }
+                </select>
+                <input type="text"
+                       id="navSearchInput"
+                       placeholder="Search products, brands..."
+                       onkeydown="if(event.key==='Enter') doNavSearch()" />
+                <button onclick="doNavSearch()">🔍</button>
+            </div>
+
+            <div class="nav-actions">
+                <!-- Wishlist -->
+                <a class="nav-icon-btn" href="/Wishlist/Index">
+                    <span class="icon">🤍</span>
+                    <span>Wishlist</span>
+                    <span class="cart-badge" id="wishlistBadge"
+                          style="@(ViewBag.WishlistCount != null && (int)ViewBag.WishlistCount > 0 ? "" : "display:none;")">
+                        @(ViewBag.WishlistCount ?? 0)
+                    </span>
+                </a>
+
+                <!-- Cart -->
+                <a class="nav-icon-btn" href="/cart/index">
+                    <span class="icon">🛒</span>
+                    <span>Cart</span>
+                    <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+                </a>
+
+                <!-- Account -->
+                <a class="nav-icon-btn" href="/account">
+                    <span class="icon">👤</span>
+                    <span>Account</span>
+                </a>
+
+                @if (ViewBag.customerSession == null)
+                {
+                    <a href="@Url.Action("Login", "Home")">
+                        <button class="btn-signin">Sign In/Up</button>
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Logout", "Home")">
+                        <button class="btn-signin">Log Out</button>
+                    </a>
+                }
+
+                <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <nav class="nav-menu" id="mainNav">
+            <a href="/">Home</a>
+            <a href="@Url.Action("Shop", "Home")">Shop</a>
+            <a href="@Url.Action("Shop", "Home")?cat=Mobile">Smartphones</a>
+            <a href="@Url.Action("Shop", "Home")?cat=laptop">Laptops</a>
+            <a href="@Url.Action("Shop", "Home")?cat=audio">Audio</a>
+            <a href="@Url.Action("Shop", "Home")?cat=gaming">Gaming</a>
+            <a href="@Url.Action("Shop", "Home")?cat=watch">Watches</a>
+            <a href="@Url.Action("Shop", "Home")?cat=accessories">Accessories</a>
+            <a href="@Url.Action("Deals", "Home")" class="sale-link">⚡ Deals</a>
+            <div class="nav-menu-right">
+                <a href="/brands">Brands</a>
+                <a href="/support">Support</a>
+            </div>
+        </nav>
+        <!-- Mobile Navigation Drawer -->
+        <nav class="mobile-nav" id="mobileNav">
+            <a href="/">🏠 Home</a>
+            <a href="@Url.Action("Shop", "Home")">🛍️ Shop</a>
+            <a href="@Url.Action("Shop", "Home")?cat=mobile">📱 Smartphones</a>
+            <a href="@Url.Action("Shop", "Home")?cat=laptop">💻 Laptops</a>
+            <a href="@Url.Action("Shop", "Home")?cat=audio">🎧 Audio</a>
+            <a href="@Url.Action("Shop", "Home")?cat=gaming">🎮 Gaming</a>
+            <a href="@Url.Action("Shop", "Home")?cat=watch">⌚ Wearables</a>
+            <a href="@Url.Action("Shop", "Home")?cat=accessories">🔌 Accessories</a>
+            <a href="@Url.Action("Deals", "Home")" class="sale-link">⚡ Deals</a>
+            <a href="/brands">Brands</a>
+            <a href="/support">Support</a>
+            <a href="@Url.Action("Login", "Customer")" class="signin-mobile">Sign In</a>
+        </nav>
+    </header>
+
+    @* ── PAGE BODY ── *@
+    @RenderBody()
+
+    @* ── TOAST NOTIFICATIONS ── *@
+    @{
+        var successMsg = TempData["SuccessMessage"]?.ToString();
+        var errorMsg = TempData["ErrorMessage"]?.ToString();
+    }
+
+    @if (!string.IsNullOrEmpty(successMsg) || !string.IsNullOrEmpty(errorMsg))
+    {
+        <div class="toast-wrap" id="toastWrap">
+            @if (!string.IsNullOrEmpty(successMsg))
+            {
+                <div class="toast toast-success" id="toast-success">
+                    <span class="toast-icon">🎉</span>
+                    <span class="toast-msg">@successMsg</span>
+                    <button class="toast-close" onclick="dismissToast('toast-success')" title="Close">✕</button>
+                    <div class="toast-progress"></div>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div class="toast toast-error" id="toast-error">
+                    <span class="toast-icon">⚠️</span>
+                    <span class="toast-msg">@errorMsg</span>
+                    <button class="toast-close" onclick="dismissToast('toast-error')" title="Close">✕</button>
+                    <div class="toast-progress"></div>
+                </div>
+            }
+        </div>
+    }
+
+    <footer>
+        <div class="footer-top">
+            <p>📬 <strong style="color:#fff;">Subscribe</strong> for exclusive deals &amp; new arrivals</p>
+            <div class="footer-newsletter">
+                <input type="email" placeholder="Enter your email address...">
+                <button>Subscribe</button>
+            </div>
+        </div>
+        <div class="footer-main">
+            <div class="footer-brand">
+                <span class="footer-logo">MyShop</span>
+                <p>Your trusted destination for premium electronics and cutting-edge technology. Authenticity guaranteed.</p>
+                <div class="footer-socials">
+                    <div class="social-btn">📘</div>
+                    <div class="social-btn">🐦</div>
+                    <div class="social-btn">📸</div>
+                    <div class="social-btn">▶️</div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <ul>
+                    <li><a href="#">Smartphones</a></li>
+                    <li><a href="#">Laptops &amp; PCs</a></li>
+                    <li><a href="#">Audio &amp; Sound</a></li>
+                    <li><a href="#">Wearables</a></li>
+                    <li><a href="#">Gaming</a></li>
+                    <li><a href="#">Cameras</a></li>
+                    <li><a href="#">Accessories</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer</h4>
+                <ul>
+                    <li><a href="#">My Account</a></li>
+                    <li><a href="#">Order History</a></li>
+                    <li><a href="/Wishlist/Index">Wishlist</a></li>
+                    <li><a href="#">Track Order</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Help Center</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Affiliates</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="#">📞 1-800-MY-SHOP</a></li>
+                    <li><a href="#">✉️ support@@myshop.com</a></li>
+                    <li><a href="#">💬 Live Chat</a></li>
+                    <li><a href="#">📍 Store Locator</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-trust">
+            <div class="trust-badges">
+                <div class="trust-badge">🔒 SSL Secured</div>
+                <div class="trust-badge">✅ Genuine Products</div>
+                <div class="trust-badge">🔁 Easy Returns</div>
+                <div class="trust-badge">🚚 Fast Delivery</div>
+            </div>
+            <div class="pay-methods">
+                <div class="pay-pill">💳 Visa</div>
+                <div class="pay-pill">💳 Mastercard</div>
+                <div class="pay-pill">🅿️ PayPal</div>
+                <div class="pay-pill">◼ Apple Pay</div>
+                <div class="pay-pill">G Google Pay</div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 MyShop Electronics. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Cookie Policy</a>
+                <a href="#">Sitemap</a>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        /* ── Add to Cart button ── */
+        .btn-add-cart {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, #6c2bd9, #b44dff);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 16px rgba(108,43,217,0.35);
+        }
+
+            .btn-add-cart:hover {
+                opacity: 0.88;
+                transform: translateY(-1px);
+            }
+
+            .btn-add-cart:active {
+                transform: scale(0.97);
+            }
+
+            .btn-add-cart.loading {
+                pointer-events: none;
+                opacity: 0.7;
+            }
+
+                .btn-add-cart.loading::after {
+                    content: '';
+                    width: 14px;
+                    height: 14px;
+                    border: 2px solid #fff;
+                    border-top-color: transparent;
+                    border-radius: 50%;
+                    animation: btnSpin 0.6s linear infinite;
+                    margin-left: 4px;
+                    display: inline-block;
+                }
+
+        @@keyframes btnSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Cart/Wishlist toast ── */
+        .cart-toast {
+            position: fixed;
+            top: 28px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            min-width: 260px;
+            max-width: 360px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;
+            pointer-events: none;
+        }
+
+            .cart-toast.success {
+                background: #fff;
+                border: 1.5px solid #b44dff;
+                border-left: 5px solid #b44dff;
+                color: #1a0533;
+            }
+
+            .cart-toast.error {
+                background: #fff;
+                border: 1.5px solid #f43f5e;
+                border-left: 5px solid #f43f5e;
+                color: #1a0533;
+            }
+
+            .cart-toast.hiding {
+                animation: toastOut 0.3s ease forwards;
+            }
+
+        @@keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @@keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+
+    <script>
+        // ── Mobile menu ──
+        function toggleMenu() {
+            document.getElementById('mobileNav').classList.toggle('open');
+            document.getElementById('hamburger').classList.toggle('open');
+        }
+
+        // ── Toast dismiss ──
+        function dismissToast(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hiding');
+            setTimeout(function () {
+                el.remove();
+                var wrap = document.getElementById('toastWrap');
+                if (wrap && wrap.children.length === 0) wrap.remove();
+            }, 380);
+        }
+        setTimeout(function () {
+            var wrap = document.getElementById('toastWrap');
+            if (!wrap) return;
+            wrap.querySelectorAll('.toast').forEach(function (t) { t.classList.add('hiding'); });
+            setTimeout(function () { if (wrap) wrap.remove(); }, 400);
+        }, 4500);
+
+        // ══════════════════════════════════════════════
+        // NAVBAR SEARCH
+        // ══════════════════════════════════════════════
+        function doNavSearch() {
+            var q   = document.getElementById('navSearchInput').value.trim();
+            var cat = document.getElementById('navSearchCat').value;
+
+            // Build URL
+            var url = '@Url.Action("Shop", "Home")';
+            var params = [];
+            if (q)              params.push('q='   + encodeURIComponent(q));
+            if (cat !== 'all')  params.push('cat=' + encodeURIComponent(cat));
+            if (params.length)  url += '?' + params.join('&');
+
+            window.location.href = url;
+        }
+
+        // ══════════════════════════════════════════════
+        // CART BADGE
+        // ══════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', function () {
+            fetch('/Cart/GetCartCount')
+                .then(function (r) { return r.json(); })
+                .then(function (d) { updateCartBadge(d.count); })
+                .catch(function () {});
+        });
+
+        function updateCartBadge(count) {
+            var badge = document.getElementById('cartBadge');
+            if (!badge) return;
+            badge.textContent  = count;
+            badge.style.display = count > 0 ? '' : 'none';
+            badge.style.transform = 'scale(1.5)';
+            badge.style.transition = 'transform 0.2s';
+            setTimeout(function () { badge.style.transform = 'scale(1)'; }, 200);
+        }
+
+        // ══════════════════════════════════════════════
+        // ADD TO CART (global — used by every page)
+        // ══════════════════════════════════════════════
+        function addToCart(prodId, btn) {
+            var originalText = btn.innerHTML;
+            btn.classList.add('loading');
+
+            fetch('/Cart/AddToCart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'prod_id=' + prodId + '&quantity=1'
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                btn.classList.remove('loading');
+                btn.innerHTML = originalText;
+
+                if (data.success) {
+                    showCartToast('🛒 ' + data.message, 'success');
+                    updateCartBadge(data.cartCount);
+                    btn.innerHTML = '✓';
+                    btn.style.background = '#10b981';
+                    setTimeout(function () {
+                        btn.innerHTML = originalText;
+                        btn.style.background = '';
+                    }, 1500);
+                } else {
+                    showCartToast('⚠️ ' + data.message, 'error');
+                    if (data.message && data.message.includes('sign in')) {
+                        setTimeout(function () { window.location.href = '/Customer/Login'; }, 2000);
+                    }
+                }
+            })
+            .catch(function () {
+                btn.classList.remove('loading');
+                btn.innerHTML = originalText;
+                showCartToast('⚠️ Connection error. Please try again.', 'error');
+            });
+        }
+
+        // ══════════════════════════════════════════════
+        // WISHLIST BADGE
+        // ══════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', function () {
+            fetch('/Wishlist/GetCount')
+                .then(function (r) { return r.json(); })
+                .then(function (d) { updateWishlistBadge(d.count); })
+                .catch(function () {});
+        });
+
+        function updateWishlistBadge(count) {
+            var badge = document.getElementById('wishlistBadge');
+            if (!badge) return;
+            badge.textContent   = count;
+            badge.style.display = count > 0 ? '' : 'none';
+            badge.style.transform = 'scale(1.4)';
+            badge.style.transition = 'transform 0.2s';
+            setTimeout(function () { badge.style.transform = 'scale(1)'; }, 220);
+        }
+
+        // ══════════════════════════════════════════════
+        // ADD TO WISHLIST (global — used by every page)
+        // ══════════════════════════════════════════════
+        function addToWishlist(productId, btn) {
+            var fd = new FormData();
+            fd.append('product_id', productId);
+
+            fetch('/Wishlist/Add', { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.requireLogin) {
+                        showCartToast('💜 Please sign in to save to wishlist', 'error');
+                        setTimeout(function () { window.location.href = '/Customer/Login'; }, 1800);
+                        return;
+                    }
+                    if (data.alreadyAdded) {
+                        showCartToast('💜 Already in your wishlist!', 'success');
+                        if (btn) { btn.textContent = '❤️'; btn.title = 'Already in wishlist'; }
+                        return;
+                    }
+                    if (data.success) {
+                        if (btn) {
+                            btn.textContent = '❤️';
+                            btn.title = 'Already in wishlist';
+                            btn.style.transform = 'scale(1.35)';
+                            setTimeout(function () { btn.style.transform = ''; }, 200);
+                        }
+                        updateWishlistBadge(data.wishlistCount);
+                        showCartToast('🤍 Saved to wishlist!', 'success');
+                    }
+                })
+                .catch(function () {
+                    showCartToast('⚠️ Something went wrong.', 'error');
+                });
+        }
+
+        // ══════════════════════════════════════════════
+        // TOAST HELPER
+        // ══════════════════════════════════════════════
+        function showCartToast(message, type) {
+            var old = document.getElementById('cartToastEl');
+            if (old) old.remove();
+            var toast = document.createElement('div');
+            toast.id = 'cartToastEl';
+            toast.className = 'cart-toast ' + type;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.classList.add('hiding');
+                setTimeout(function () { if (toast.parentNode) toast.remove(); }, 320);
+            }, 3000);
+        }
+                // ── Active nav link ──
+        (function () {
+            var path   = window.location.pathname.toLowerCase();
+            var search = window.location.search.toLowerCase();
+            var params = new URLSearchParams(window.location.search);
+            var currentCat = (params.get('cat') || '').toLowerCase();
+
+            document.querySelectorAll('#mainNav a').forEach(function (link) {
+                link.classList.remove('active');
+
+                var href = (link.getAttribute('href') || '');
+                var hrefLower  = href.toLowerCase();
+                var linkPath   = hrefLower.split('?')[0];
+                var linkParams = new URLSearchParams(href.includes('?') ? href.substring(href.indexOf('?')) : '');
+                var linkCat    = (linkParams.get('cat') || '').toLowerCase();
+
+                // ── Home: only on exactly /
+                if (linkPath === '/' && path === '/') {
+                    link.classList.add('active'); return;
+                }
+
+                // ── Deals
+                if (linkPath.includes('deals') && path.includes('deals')) {
+                    link.classList.add('active'); return;
+                }
+
+                // ── Shop WITH a cat param: only active if cat matches exactly
+                if (linkCat !== '' && path.includes('shop')) {
+                    if (currentCat === linkCat) {
+                        link.classList.add('active');
+                    }
+                    return;
+                }
+
+                // ── Shop WITHOUT cat param: only active if on shop with NO cat param
+                if (linkPath.includes('shop') && linkCat === '') {
+                    if (path.includes('shop') && currentCat === '') {
+                        link.classList.add('active');
+                    }
+                    return;
+                }
+
+                // ── Other pages: match by path, but NOT shop links
+                if (linkPath !== '/' && linkPath !== '' &&
+                    !linkPath.includes('shop') &&
+                    path.startsWith(linkPath)) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

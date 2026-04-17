@@ -1,0 +1,456 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Analytics";
+}
+@using testingCode.ViewModels
+@using System.Text.Json
+@model AdminAnalyticsVM
+
+@{
+    // Serialize data for JS
+    var dayLabels      = JsonSerializer.Serialize(Model.RevenueByDay.Keys.ToList());
+    var revenueDay     = JsonSerializer.Serialize(Model.RevenueByDay.Values.ToList());
+    var ordersDay      = JsonSerializer.Serialize(Model.OrdersByDay.Values.ToList());
+    var monthLabels    = JsonSerializer.Serialize(Model.RevenueByMonth.Keys.ToList());
+    var revenueMonth   = JsonSerializer.Serialize(Model.RevenueByMonth.Values.ToList());
+    var ordersMonth    = JsonSerializer.Serialize(Model.OrdersByMonth.Values.ToList());
+        int maxQty = Model.TopProducts.Max(p => p.TotalQtySold); 
+}
+
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Breadcrumb ── -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Analytics</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <i class="fa fa-chart-line text-indigo-400 mr-1 text-xs"></i>
+            Home &rsaquo; <span class="text-indigo-500 dark:text-indigo-400">Analytics</span>
+        </p>
+    </div>
+
+    <!-- ── Summary Cards ── -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+        <!-- Revenue -->
+        <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);"
+             class="rounded-2xl p-5 flex items-start gap-4 shadow-md">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.2);
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fa fa-sack-dollar" style="color:#fff;font-size:18px;"></i>
+            </div>
+            <div class="min-w-0">
+                <p style="color:rgba(255,255,255,0.7);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Total Revenue</p>
+                <p style="color:#fff;font-size:22px;font-weight:900;margin-top:2px;">Rs @Model.TotalRevenue.ToString("N0")</p>
+                <p style="color:rgba(255,255,255,0.6);font-size:11px;margin-top:2px;">From paid orders</p>
+            </div>
+        </div>
+
+        <!-- Orders -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-5 flex items-start gap-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#d97706);
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fa fa-receipt" style="color:#fff;font-size:18px;"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wide">Total Orders</p>
+                <p class="text-2xl font-black text-gray-800 dark:text-white mt-0.5">@Model.TotalOrders</p>
+                <p class="text-xs text-amber-500 mt-0.5">@Model.PaidOrders paid · @Model.PendingOrders pending</p>
+            </div>
+        </div>
+
+        <!-- Customers -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-5 flex items-start gap-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#0891b2,#0e7490);
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fa fa-users" style="color:#fff;font-size:18px;"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wide">Customers</p>
+                <p class="text-2xl font-black text-gray-800 dark:text-white mt-0.5">@Model.TotalCustomers</p>
+                <p class="text-xs text-cyan-500 mt-0.5">Registered accounts</p>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-5 flex items-start gap-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);
+                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fa fa-box" style="color:#fff;font-size:18px;"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wide">Products</p>
+                <p class="text-2xl font-black text-gray-800 dark:text-white mt-0.5">@Model.TotalProducts</p>
+                <p class="text-xs text-emerald-500 mt-0.5">In catalogue</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Revenue & Orders Charts ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+
+        <!-- Revenue Chart -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+            <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:18px 24px;
+                        display:flex;align-items:center;justify-content:space-between;
+                        position:relative;overflow:hidden;">
+                <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+                <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.2);
+                                border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa fa-chart-line" style="color:#fff;font-size:14px;"></i>
+                    </div>
+                    <div>
+                        <p style="font-weight:800;color:#fff;font-size:15px;font-family:'Outfit',sans-serif;">Revenue</p>
+                        <p style="color:rgba(255,255,255,0.7);font-size:11px;" id="revLabel">Last 30 Days</p>
+                    </div>
+                </div>
+                <!-- Period toggle -->
+                <div style="display:flex;gap:6px;position:relative;z-index:1;">
+                    <button onclick="switchRevenue('day')" id="revDay"
+                            style="padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;
+                                   background:rgba(255,255,255,0.9);color:#4f46e5;">30D</button>
+                    <button onclick="switchRevenue('month')" id="revMonth"
+                            style="padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;
+                                   background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3);">12M</button>
+                </div>
+            </div>
+            <div class="p-5">
+                <canvas id="revenueChart" height="220"></canvas>
+            </div>
+        </div>
+
+        <!-- Orders Chart -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:18px 24px;
+                        display:flex;align-items:center;justify-content:space-between;
+                        position:relative;overflow:hidden;">
+                <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+                <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.2);
+                                border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa fa-chart-bar" style="color:#fff;font-size:14px;"></i>
+                    </div>
+                    <div>
+                        <p style="font-weight:800;color:#fff;font-size:15px;font-family:'Outfit',sans-serif;">Orders</p>
+                        <p style="color:rgba(255,255,255,0.7);font-size:11px;" id="ordLabel">Last 30 Days</p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;position:relative;z-index:1;">
+                    <button onclick="switchOrders('day')" id="ordDay"
+                            style="padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;
+                                   background:rgba(255,255,255,0.9);color:#d97706;">30D</button>
+                    <button onclick="switchOrders('month')" id="ordMonth"
+                            style="padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700;border:none;cursor:pointer;
+                                   background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3);">12M</button>
+                </div>
+            </div>
+            <div class="p-5">
+                <canvas id="ordersChart" height="220"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Bottom Row: Top Products + Status Donuts ── -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+        <!-- Top 5 Products (takes 2/3) -->
+        <div class="xl:col-span-2 bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+            <div style="background:linear-gradient(135deg,#059669,#047857);padding:18px 24px;
+                        display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;">
+                <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+                <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.2);
+                            border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;
+                            flex-shrink:0;position:relative;z-index:1;">
+                    <i class="fa fa-trophy" style="color:#fff;font-size:14px;"></i>
+                </div>
+                <div style="position:relative;z-index:1;">
+                    <p style="font-weight:800;color:#fff;font-size:15px;font-family:'Outfit',sans-serif;">Top Selling Products</p>
+                    <p style="color:rgba(255,255,255,0.7);font-size:11px;">By total quantity sold</p>
+                </div>
+            </div>
+
+            @if (!Model.TopProducts.Any())
+            {
+                <div class="text-center py-12 text-gray-400">
+                    <i class="fa fa-box-open text-3xl block mb-2"></i>
+                    No sales data yet.
+                </div>
+            }
+            else
+            {
+             
+                <div class="divide-y divide-gray-50 dark:divide-slate-600">
+                    @{ int rank = 1; }
+                    @foreach (var p in Model.TopProducts)
+                    {
+                        int barPct = maxQty > 0 ? (int)((double)p.TotalQtySold / maxQty * 100) : 0;
+                        string medalColor = rank == 1 ? "#f59e0b" : rank == 2 ? "#9ca3af" : rank == 3 ? "#b45309" : "#6366f1";
+                        <div class="flex items-center gap-4 px-6 py-4 hover:bg-emerald-50/20 dark:hover:bg-emerald-900/10 transition-colors">
+
+                            <!-- Rank -->
+                            <div style="width:32px;height:32px;border-radius:50%;background:@medalColor;
+                                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <span style="color:#fff;font-size:12px;font-weight:900;">@rank</span>
+                            </div>
+
+                            <!-- Product image -->
+                            <div style="width:52px;height:52px;border-radius:12px;overflow:hidden;
+                                        background:#f3f4f6;border:1.5px solid #e5e7eb;flex-shrink:0;">
+                                @if (!string.IsNullOrEmpty(p.ProductImage))
+                                {
+                                    <img src="~/product_image/@p.ProductImage"
+                                         onerror="this.style.display='none'"
+                                         style="width:100%;height:100%;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">📦</div>
+                                }
+                            </div>
+
+                            <!-- Name + bar -->
+                            <div class="flex-1 min-w-0">
+                                <p class="font-bold text-gray-800 dark:text-white text-sm truncate">@p.ProductName</p>
+                                <div style="margin-top:6px;height:6px;background:#f3f4f6;border-radius:999px;overflow:hidden;">
+                                    <div style="width:@barPct%;height:100%;background:linear-gradient(90deg,#059669,#34d399);border-radius:999px;transition:width 1s ease;"></div>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">@p.TotalQtySold units sold</p>
+                            </div>
+
+                            <!-- Revenue -->
+                            <div class="text-right flex-shrink-0">
+                                <p class="font-black text-emerald-600 dark:text-emerald-400 text-sm">Rs @p.TotalRevenue.ToString("N0")</p>
+                                <p class="text-xs text-gray-400">revenue</p>
+                            </div>
+
+                        </div>
+                        rank++;
+                    }
+                </div>
+            }
+
+        </div>
+
+        <!-- Status Donuts (takes 1/3) -->
+        <div class="space-y-6">
+
+            <!-- Payment status donut -->
+            <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+                <div style="background:linear-gradient(135deg,#0891b2,#0e7490);padding:16px 20px;
+                            display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;">
+                    <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+                    <div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,0.2);
+                                display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;">
+                        <i class="fa fa-credit-card" style="color:#fff;font-size:13px;"></i>
+                    </div>
+                    <p style="font-weight:800;color:#fff;font-size:14px;font-family:'Outfit',sans-serif;position:relative;z-index:1;">Payment Status</p>
+                </div>
+                <div class="p-4">
+                    <canvas id="paymentDonut" height="180"></canvas>
+                    <!-- Legend -->
+                    <div class="flex flex-wrap justify-center gap-3 mt-3">
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#10b981;display:inline-block;"></span> Paid (@Model.PaidOrders)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#f59e0b;display:inline-block;"></span> Pending (@Model.PendingOrders)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#f43f5e;display:inline-block;"></span> Failed (@Model.FailedOrders)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery status donut -->
+            <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+                <div style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:16px 20px;
+                            display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;">
+                    <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+                    <div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,0.2);
+                                display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;">
+                        <i class="fa fa-truck" style="color:#fff;font-size:13px;"></i>
+                    </div>
+                    <p style="font-weight:800;color:#fff;font-size:14px;font-family:'Outfit',sans-serif;position:relative;z-index:1;">Delivery Status</p>
+                </div>
+                <div class="p-4">
+                    <canvas id="deliveryDonut" height="180"></canvas>
+                    <div class="flex flex-wrap justify-center gap-3 mt-3">
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#6366f1;display:inline-block;"></span> Processing (@Model.ProcessingOrders)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#3b82f6;display:inline-block;"></span> Shipped (@Model.ShippedOrders)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#10b981;display:inline-block;"></span> Delivered (@Model.DeliveredOrders)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                            <span style="width:10px;height:10px;border-radius:3px;background:#f43f5e;display:inline-block;"></span> Cancelled (@Model.CancelledOrders)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // ── Data from server ──
+    var dayLabels    = @Html.Raw(dayLabels);
+    var revenueDay   = @Html.Raw(revenueDay);
+    var ordersDay    = @Html.Raw(ordersDay);
+    var monthLabels  = @Html.Raw(monthLabels);
+    var revenueMonth = @Html.Raw(revenueMonth);
+    var ordersMonth  = @Html.Raw(ordersMonth);
+
+    // ── Revenue Chart ──
+    var revCtx = document.getElementById('revenueChart').getContext('2d');
+    var revChart = new Chart(revCtx, {
+        type: 'line',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: 'Revenue (Rs)',
+                data: revenueDay,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99,102,241,0.08)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#6366f1',
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { font: { size: 11 }, callback: v => 'Rs ' + v.toLocaleString() }, grid: { color: 'rgba(0,0,0,0.04)' } }
+            }
+        }
+    });
+
+    function switchRevenue(period) {
+        if (period === 'day') {
+            revChart.data.labels   = dayLabels;
+            revChart.data.datasets[0].data = revenueDay;
+            document.getElementById('revLabel').textContent = 'Last 30 Days';
+            document.getElementById('revDay').style.background   = 'rgba(255,255,255,0.9)';
+            document.getElementById('revDay').style.color        = '#4f46e5';
+            document.getElementById('revMonth').style.background = 'rgba(255,255,255,0.2)';
+            document.getElementById('revMonth').style.color      = '#fff';
+        } else {
+            revChart.data.labels   = monthLabels;
+            revChart.data.datasets[0].data = revenueMonth;
+            document.getElementById('revLabel').textContent = 'Last 12 Months';
+            document.getElementById('revMonth').style.background = 'rgba(255,255,255,0.9)';
+            document.getElementById('revMonth').style.color      = '#4f46e5';
+            document.getElementById('revDay').style.background   = 'rgba(255,255,255,0.2)';
+            document.getElementById('revDay').style.color        = '#fff';
+        }
+        revChart.update();
+    }
+
+    // ── Orders Chart ──
+    var ordCtx = document.getElementById('ordersChart').getContext('2d');
+    var ordChart = new Chart(ordCtx, {
+        type: 'bar',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: 'Orders',
+                data: ordersDay,
+                backgroundColor: 'rgba(245,158,11,0.7)',
+                borderColor: '#f59e0b',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 8, font: { size: 11 } }, grid: { display: false } },
+                y: { ticks: { font: { size: 11 }, stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.04)' } }
+            }
+        }
+    });
+
+    function switchOrders(period) {
+        if (period === 'day') {
+            ordChart.data.labels = dayLabels;
+            ordChart.data.datasets[0].data = ordersDay;
+            document.getElementById('ordLabel').textContent = 'Last 30 Days';
+            document.getElementById('ordDay').style.background   = 'rgba(255,255,255,0.9)';
+            document.getElementById('ordDay').style.color        = '#d97706';
+            document.getElementById('ordMonth').style.background = 'rgba(255,255,255,0.2)';
+            document.getElementById('ordMonth').style.color      = '#fff';
+        } else {
+            ordChart.data.labels = monthLabels;
+            ordChart.data.datasets[0].data = ordersMonth;
+            document.getElementById('ordLabel').textContent = 'Last 12 Months';
+            document.getElementById('ordMonth').style.background = 'rgba(255,255,255,0.9)';
+            document.getElementById('ordMonth').style.color      = '#d97706';
+            document.getElementById('ordDay').style.background   = 'rgba(255,255,255,0.2)';
+            document.getElementById('ordDay').style.color        = '#fff';
+        }
+        ordChart.update();
+    }
+
+    // ── Payment Donut ──
+    new Chart(document.getElementById('paymentDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Paid', 'Pending', 'Failed'],
+            datasets: [{
+                data: [@Model.PaidOrders, @Model.PendingOrders, @Model.FailedOrders],
+                backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '68%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed } }
+            }
+        }
+    });
+
+    // ── Delivery Donut ──
+    new Chart(document.getElementById('deliveryDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Processing', 'Shipped', 'Delivered', 'Cancelled'],
+            datasets: [{
+                data: [@Model.ProcessingOrders, @Model.ShippedOrders, @Model.DeliveredOrders, @Model.CancelledOrders],
+                backgroundColor: ['#6366f1', '#3b82f6', '#10b981', '#f43f5e'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '68%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed } }
+            }
+        }
+    });
+</script>

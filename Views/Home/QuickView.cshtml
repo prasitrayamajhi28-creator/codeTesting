@@ -1,0 +1,602 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = Model.Product.product_name;
+}
+@using testingCode.ViewModels
+@model ProductDetailVM
+
+<style>
+    .qv-wrap        { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+    /* ── Product top section ── */
+    .qv-top         { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 60px; }
+    @@media (max-width: 768px) { .qv-top { grid-template-columns: 1fr; gap: 28px; } }
+
+    /* Image side */
+    .qv-img-box     { background: linear-gradient(135deg,#f0f0ff,#f8f9fa);
+                      border-radius: 24px; display: flex; align-items: center;
+                      justify-content: center; min-height: 400px; padding: 40px;
+                      position: relative; }
+    .qv-img-box img { max-width: 100%; max-height: 360px; object-fit: contain;
+                      border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.10); }
+    .qv-sale-badge  { position: absolute; top: 20px; left: 20px; padding: 5px 14px;
+                      border-radius: 999px; font-size: 12px; font-weight: 800;
+                      background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; }
+
+    /* Info side */
+    .qv-cat         { display: inline-flex; align-items: center; gap: 5px;
+                      padding: 3px 14px; border-radius: 999px;
+                      background: #eef2ff; color: #4f46e5;
+                      font-size: 11px; font-weight: 700; margin-bottom: 14px; }
+    .qv-name        { font-size: 28px; font-weight: 900; color: #1f2937;
+                      font-family: 'Outfit', sans-serif; line-height: 1.25; margin-bottom: 12px; }
+    .qv-rating-row  { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .stars-display  { color: #f59e0b; font-size: 18px; letter-spacing: 2px; }
+    .qv-price-row   { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .price-new      { font-size: 30px; font-weight: 900; color: #4f46e5; }
+    .price-old      { font-size: 18px; color: #9ca3af; text-decoration: line-through; }
+    .price-pct      { padding: 3px 10px; border-radius: 8px;
+                      background: #fee2e2; color: #ef4444; font-size: 12px; font-weight: 800; }
+    .qv-desc        { font-size: 14px; color: #6b7280; line-height: 1.8;
+                      border-top: 1px solid #f3f4f6; padding-top: 18px; margin-bottom: 26px; }
+
+    /* Quantity */
+    .qty-label      { font-size: 11px; font-weight: 800; color: #374151;
+                      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    .qty-box        { display: inline-flex; align-items: center;
+                      border: 2px solid #e5e7eb; border-radius: 14px;
+                      overflow: hidden; margin-bottom: 24px; }
+    .qty-btn        { width: 44px; height: 44px; border: none; background: #f9fafb;
+                      font-size: 20px; cursor: pointer; color: #374151; font-weight: 700;
+                      transition: background .2s; }
+    .qty-btn:hover  { background: #f3f4f6; }
+    .qty-num        { width: 52px; text-align: center; font-size: 16px; font-weight: 800;
+                      color: #1f2937; border-left: 2px solid #e5e7eb;
+                      border-right: 2px solid #e5e7eb; line-height: 44px; }
+
+    /* Action buttons */
+    .btn-row        { display: flex; gap: 12px; }
+    .btn-cart       { flex: 1; padding: 14px; border-radius: 14px;
+                      border: 2px solid #4f46e5; background: #fff; color: #4f46e5;
+                      font-size: 14px; font-weight: 800; cursor: pointer;
+                      display: flex; align-items: center; justify-content: center; gap: 8px;
+                      transition: background .2s; }
+    .btn-cart:hover { background: #eef2ff; }
+    .btn-buy        { flex: 1; padding: 14px; border-radius: 14px; border: none;
+                      background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff;
+                      font-size: 14px; font-weight: 800; cursor: pointer;
+                      display: flex; align-items: center; justify-content: center; gap: 8px;
+                      box-shadow: 0 4px 18px rgba(79,70,229,.35); transition: opacity .2s; }
+    .btn-buy:hover  { opacity: .88; }
+
+    /* ── Reviews ── */
+    .section-title  { font-size: 20px; font-weight: 900; color: #1f2937;
+                      font-family: 'Outfit', sans-serif; margin-bottom: 24px;
+                      display: flex; align-items: center; gap: 10px; }
+    .section-title span { width: 4px; height: 22px; background: linear-gradient(#4f46e5,#7c3aed);
+                           border-radius: 2px; display: inline-block; }
+
+    .review-summary { display: flex; align-items: center; gap: 32px;
+                      background: linear-gradient(135deg,#eef2ff,#f5f3ff);
+                      border-radius: 20px; padding: 28px 32px; margin-bottom: 28px; }
+    .review-big-num { font-size: 56px; font-weight: 900; color: #4f46e5;
+                      font-family: 'Outfit', sans-serif; line-height: 1; }
+    .review-big-stars { color: #f59e0b; font-size: 22px; letter-spacing: 3px; }
+
+    /* Star rating input */
+    .star-input        { display: flex; flex-direction: row; gap: 4px; margin-bottom: 14px; }
+    .star-input input  { display: none; }
+    .star-input label  { font-size: 32px; color: #d1d5db; cursor: pointer;
+                         transition: color .15s, transform .1s; line-height: 1; }
+    .star-input label:hover { transform: scale(1.15); }
+
+    .review-card    { background: #fff; border: 1px solid #f3f4f6;
+                      border-radius: 16px; padding: 20px 24px; margin-bottom: 14px;
+                      box-shadow: 0 1px 6px rgba(0,0,0,.04); }
+    .review-header  { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .review-avatar  { width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+                      border: 2px solid #e0e7ff; flex-shrink: 0; }
+    .review-avatar-ph { width: 40px; height: 40px; border-radius: 50%;
+                         background: linear-gradient(135deg,#6366f1,#8b5cf6);
+                         display: flex; align-items: center; justify-content: center;
+                         color: #fff; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+
+    /* ── Similar products ── */
+    .similar-grid   { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 18px; }
+    .sim-card       { background: #fff; border: 2px solid #f3f4f6; border-radius: 18px;
+                      overflow: hidden; cursor: pointer;
+                      transition: border-color .2s, transform .2s, box-shadow .2s; }
+    .sim-card:hover { border-color: #6366f1; transform: translateY(-4px);
+                      box-shadow: 0 8px 24px rgba(99,102,241,.15); }
+    .sim-img-box    { height: 140px; background: #f8f9fa;
+                      display: flex; align-items: center; justify-content: center; }
+    .sim-img-box img { max-height: 120px; max-width: 90%; object-fit: contain; }
+    .sim-info       { padding: 12px; }
+    .sim-name       { font-size: 12px; font-weight: 700; color: #374151;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                      margin-bottom: 4px; }
+    .sim-price      { font-size: 13px; font-weight: 900; color: #4f46e5; }
+    .sim-score      { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+</style>
+
+<div class="qv-wrap">
+
+    <!-- ── Breadcrumb ── -->
+    <nav style="font-size:13px;color:#9ca3af;margin-bottom:28px;">
+        <a href="@Url.Action("Index","Home")" style="color:#6b7280;text-decoration:none;">Home</a>
+        <span style="margin:0 8px;">›</span>
+        <span style="color:#4f46e5;font-weight:600;">@Model.Product.product_name</span>
+    </nav>
+
+    <!-- ══ TOP: Image + Info ══ -->
+    <div class="qv-top">
+
+        <!-- Image -->
+        <div class="qv-img-box">
+            @if (Convert.ToDecimal(Model.Product.product_dis_price)> 0)
+            {
+                <span class="qv-sale-badge">
+                    -@(Math.Round((1 -Convert.ToDecimal(Model.Product.product_dis_price) / Convert.ToDecimal(Model.Product.product_price)) * 100))% OFF
+                </span>
+            }
+            <img src="~/product_image/@Model.Product.product_image"
+                 onerror="this.src='/images/no-image.png'"
+                 alt="@Model.Product.product_name" />
+        </div>
+
+        <!-- Info -->
+        <div>
+            <span class="qv-cat">
+                <i class="fa fa-tag" style="font-size:9px;"></i>
+                @(Model.Product.category?.cat_name ?? "Uncategorized")
+            </span>
+
+            <h1 class="qv-name">@Model.Product.product_name</h1>
+
+            <!-- Rating display -->
+            <div class="qv-rating-row">
+                <div class="stars-display" id="avgStarsDisplay">
+                    @{
+                        int fullStars  = (int)Math.Floor(Model.AverageRating);
+                        bool halfStar  = (Model.AverageRating - fullStars) >= 0.5;
+                        for (int i = 0; i < fullStars; i++) { <text>★</text> }
+                        if (halfStar) { <text>☆</text> }
+                        for (int i = fullStars + (halfStar ? 1 : 0); i < 5; i++) { <text>☆</text> }
+                    }
+                </div>
+                <span style="font-size:14px;font-weight:700;color:#374151;" id="avgRatingText">
+                    @(Model.AverageRating > 0 ? Model.AverageRating.ToString("0.0") : "No ratings yet")
+                </span>
+                <span style="font-size:13px;color:#9ca3af;">
+                    (@Model.Reviews.Count review@(Model.Reviews.Count != 1 ? "s" : ""))
+                </span>
+            </div>
+
+            <!-- Price -->
+            <div class="qv-price-row">
+                @if (Convert.ToDecimal(Model.Product.product_dis_price) > 0)
+                {
+                    <span class="price-new">Rs.@Model.Product.product_dis_price</span>
+                    <span class="price-old">Rs.@Model.Product.product_price</span>
+
+                    int pct = (int)Math.Round(
+                    (Convert.ToDecimal(Model.Product.product_price)
+                    - Convert.ToDecimal(Model.Product.product_dis_price))
+                    / Convert.ToDecimal(Model.Product.product_price) * 100
+                    );
+                    
+                    <span class="price-pct">@pct%</span>
+                }
+                else
+                {
+                    <span class="price-new">Rs.@Model.Product.product_price</span>
+                }
+            </div>
+
+            <!-- Description -->
+            <p class="qv-desc">@Model.Product.product_description</p>
+
+            <!-- Quantity -->
+            <p class="qty-label">Quantity</p>
+            <div class="qty-box">
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <span class="qty-num" id="detailQty">1</span>
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-row">
+                <button class="btn-cart" id="detailAddCart"
+                        onclick="detailAddToCart(@Model.Product.product_id)">
+                    🛒 Add to Cart
+                </button>
+                
+                <button class="btn-buy" id="detailBuyNow"
+                        onclick="detailBuyNow(@Model.Product.product_id)">
+                    ⚡ Buy Now
+                </button>
+                <button id="qvWishlistBtn"
+                        onclick="addToWishlist(@Model.Product.product_id, this)"
+                        style="padding:11px 18px; background:#faf7ff;
+               border:1.5px solid #ede9fe; border-radius:12px;
+               font-size:0.9rem; font-weight:700; cursor:pointer;
+               color:#6c2bd9; transition:background 0.2s;"
+                        title="Save to wishlist">
+                    🤍 Wishlist
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══ REVIEWS SECTION ══ -->
+    <div style="margin-bottom:60px;">
+
+        <h2 class="section-title"><span></span> Customer Reviews</h2>
+
+        <!-- Summary -->
+        <div class="review-summary">
+            <div style="text-align:center;">
+                <div class="review-big-num" id="bigAvg">
+                    @(Model.AverageRating > 0 ? Model.AverageRating.ToString("0.0") : "—")
+                </div>
+                <div class="review-big-stars" id="bigStars">
+                    @{
+                        for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= (int)Math.Round(Model.AverageRating))
+                            { <text>★</text> }
+                            else { <text>☆</text> }
+                        }
+                    }
+                </div>
+                <div style="font-size:12px;color:#6b7280;margin-top:4px;" id="bigCount">
+                    @Model.Reviews.Count review@(Model.Reviews.Count != 1 ? "s" : "")
+                </div>
+            </div>
+
+            <!-- Bar breakdown -->
+            <div style="flex:1;">
+                @for (int star = 5; star >= 1; star--)
+                {
+                    int count = Model.Reviews.Count(r => r.rating == star);
+                    int pct   = Model.Reviews.Any() ? (int)((double)count / Model.Reviews.Count * 100) : 0;
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                        <span style="font-size:12px;font-weight:700;color:#374151;width:16px;">@star</span>
+                        <span style="color:#f59e0b;font-size:13px;">★</span>
+                        <div style="flex:1;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+                            <div style="width:@pct%;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;"></div>
+                        </div>
+                        <span style="font-size:12px;color:#9ca3af;width:28px;">@count</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ── Write a Review form ── -->
+        @if (ViewBag.customerSession != null)
+        {
+            <div style="background:#fff;border:2px solid #e0e7ff;border-radius:20px;
+                        padding:28px;margin-bottom:32px;">
+                <h3 style="font-size:16px;font-weight:800;color:#1f2937;margin-bottom:18px;">
+                    ✍️ Write a Review
+                </h3>
+
+                <!-- Star picker -->
+                <p style="font-size:12px;font-weight:700;color:#374151;
+                           text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">
+                    Your Rating
+                </p>
+                <div class="star-input" id="starPicker">
+                    <input type="radio" name="starRating" id="star1" value="1" />
+                    <label for="star1" title="1 star">★</label>
+                    <input type="radio" name="starRating" id="star2" value="2" />
+                    <label for="star2" title="2 stars">★</label>
+                    <input type="radio" name="starRating" id="star3" value="3" />
+                    <label for="star3" title="3 stars">★</label>
+                    <input type="radio" name="starRating" id="star4" value="4" />
+                    <label for="star4" title="4 stars">★</label>
+                    <input type="radio" name="starRating" id="star5" value="5" />
+                    <label for="star5" title="5 stars">★</label>
+                </div>
+
+                <!-- Text -->
+                <textarea id="reviewText"
+                          placeholder="Share your experience with this product..."
+                          style="width:100%;padding:14px;border:2px solid #e5e7eb;border-radius:14px;
+                                 font-size:14px;color:#374151;resize:vertical;min-height:100px;
+                                 outline:none;font-family:inherit;box-sizing:border-box;
+                                 transition:border-color .2s;"
+                          onfocus="this.style.borderColor='#6366f1'"
+                          onblur="this.style.borderColor='#e5e7eb'"></textarea>
+
+                <button onclick="submitReview(@Model.Product.product_id)"
+                        id="submitReviewBtn"
+                        style="margin-top:14px;padding:12px 28px;border-radius:12px;border:none;
+                               background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;
+                               font-size:14px;font-weight:800;cursor:pointer;
+                               box-shadow:0 4px 14px rgba(79,70,229,.3);transition:opacity .2s;"
+                        onmouseover="this.style.opacity='.85'"
+                        onmouseout="this.style.opacity='1'">
+                    Submit Review
+                </button>
+                <p id="reviewMsg" style="display:none;margin-top:10px;font-size:13px;font-weight:600;"></p>
+            </div>
+        }
+        else
+        {
+            <div style="background:#f8f9fa;border-radius:16px;padding:20px;
+                        text-align:center;margin-bottom:28px;">
+                <p style="font-size:14px;color:#6b7280;">
+                    <a href="@Url.Action("Login","Home")"
+                       style="color:#4f46e5;font-weight:700;">Log in</a>
+                    to leave a review.
+                </p>
+            </div>
+        }
+
+        <!-- ── Review cards ── -->
+        <div id="reviewsList">
+            @if (!Model.Reviews.Any())
+            {
+                <div style="text-align:center;padding:40px;color:#9ca3af;" id="noReviews">
+                    <i class="fa fa-comment-slash" style="font-size:28px;display:block;margin-bottom:10px;"></i>
+                    No reviews yet. Be the first to review this product!
+                </div>
+            }
+            else
+            {
+                @foreach (var rev in Model.Reviews)
+                {
+                    <div class="review-card">
+                        <div class="review-header">
+                            @if (!string.IsNullOrEmpty(rev.customer?.customer_image))
+                            {
+                                <img src="~/customer_image/@rev.customer.customer_image"
+                                     class="review-avatar"
+                                     onerror="this.style.display='none'" />
+                            }
+                            else
+                            {
+                                <div class="review-avatar-ph">
+                                    @(rev.customer?.cust_name?.Substring(0,1).ToUpper() ?? "?")
+                                </div>
+                            }
+                            <div>
+                                <p style="font-weight:800;color:#1f2937;font-size:14px;">
+                                    @(rev.customer?.cust_name ?? "Anonymous")
+                                </p>
+                                <p style="font-size:11px;color:#9ca3af;">
+                                    @rev.review_date.ToString("dd MMM yyyy")
+                                </p>
+                            </div>
+                            <div style="margin-left:auto;color:#f59e0b;font-size:15px;">
+                                @for (int i = 0; i < rev.rating; i++) { <text>★</text> }
+                                @for (int i = rev.rating; i < 5; i++) { <text>★</text> }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(rev.review_text))
+                        {
+                            <p style="font-size:13px;color:#6b7280;line-height:1.7;margin:0;">
+                                @rev.review_text
+                            </p>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+    </div>
+
+    <!-- ══ SIMILAR PRODUCTS (Cosine Similarity) ══ -->
+    @if (Model.Similar.Any())
+    {
+        <div>
+            <h2 class="section-title"><span></span> You May Also Like
+                <span style="font-size:11px;font-weight:600;color:#9ca3af;
+                             background:#f3f4f6;padding:3px 10px;border-radius:999px;margin-left:6px;">
+                    AI Powered
+                </span>
+            </h2>
+            <div class="similar-grid">
+                @foreach (var sim in Model.Similar)
+                {
+                    string simPrice =Convert.ToDecimal(sim.product_dis_price) > 0 ? sim.product_dis_price : sim.product_price;
+                    <a href="@Url.Action("QuickView","Home", new { id = sim.product_id })"
+                       class="sim-card" style="text-decoration:none;">
+                        <div class="sim-img-box">
+                            <img src="~/product_image/@sim.product_image"
+                                 onerror="this.src='/images/no-image.png'"
+                                 alt="@sim.product_name" />
+                        </div>
+                        <div class="sim-info">
+                            <p class="sim-name">@sim.product_name</p>
+                            <p class="sim-price">Rs.@simPrice</p>
+                            <p class="sim-score">
+                                <i class="fa fa-tag" style="font-size:9px;"></i>
+                                @(sim.category?.cat_name ?? "")
+                            </p>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
+</div>
+
+<script>
+    var detailQty = 1;
+
+    function changeQty(delta) {
+        detailQty = Math.max(1, detailQty + delta);
+        document.getElementById('detailQty').textContent = detailQty;
+    }
+
+    function detailAddToCart(prodId) {
+        var btn = document.getElementById('detailAddCart');
+        btn.disabled    = true;
+        btn.textContent = '⏳ Adding...';
+
+          var formData = new FormData();
+    formData.append('prod_id', prodId);
+    formData.append('quantity', detailQty);
+
+    fetch('/Cart/AddToCart', {
+        method: 'POST',
+        body: formData
+    })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) {
+                btn.textContent = '✅ Added!';
+                if (typeof updateCartBadge === 'function') updateCartBadge(data.cartCount);
+                if (typeof showCartToast  === 'function') showCartToast(data.message, 'success');
+            } else {
+                btn.textContent = '❌ ' + (data.message || 'Failed');
+                if (typeof showCartToast === 'function') showCartToast(data.message, 'error');
+            }
+            setTimeout(function() {
+                btn.disabled    = false;
+                btn.textContent = '🛒 Add to Cart';
+            }, 1800);
+        })
+        .catch(function() {
+            btn.disabled    = false;
+            btn.textContent = '🛒 Add to Cart';
+        });
+    }
+
+        function detailBuyNow(prodId) {
+        var btn = document.getElementById('detailBuyNow');
+        btn.disabled    = true;
+        btn.textContent = '⏳ Please wait...';
+
+        var formData = new FormData();
+        formData.append('prod_id',  prodId);
+        formData.append('quantity', detailQty);
+
+        fetch('/Cart/BuyNow', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) {
+                window.location.href = '/Checkout/Index';
+            } else {
+                btn.disabled    = false;
+                btn.textContent = '⚡ Buy Now';
+                if (typeof showCartToast === 'function')
+                    showCartToast(data.message || 'Please log in first.', 'error');
+            }
+        })
+        .catch(function() {
+            btn.disabled    = false;
+            btn.textContent = '⚡ Buy Now';
+        });
+    }
+    function submitReview(prodId) {
+        // Get selected star
+        var selected = document.querySelector('input[name="starRating"]:checked');
+        if (!selected) {
+            showMsg('Please select a star rating.', '#ef4444');
+            return;
+        }
+        var rating = parseInt(selected.value);
+        var text   = document.getElementById('reviewText').value.trim();
+
+        var btn = document.getElementById('submitReviewBtn');
+        btn.disabled    = true;
+        btn.textContent = '⏳ Submitting...';
+
+        fetch('/Home/SubmitReview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: prodId, rating: rating, review_text: text })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            btn.disabled    = false;
+            btn.textContent = 'Submit Review';
+            if (data.success) {
+                showMsg('✅ Review submitted! Thank you.', '#059669');
+                // Update average display
+                document.getElementById('bigAvg').textContent = data.newAvg;
+                document.getElementById('bigCount').textContent = data.count + ' review' + (data.count !== 1 ? 's' : '');
+                // Remove no-reviews message
+                var noRev = document.getElementById('noReviews');
+                if (noRev) noRev.style.display = 'none';
+                // Reset form
+                document.querySelector('input[name="starRating"]:checked').checked = false;
+                document.getElementById('reviewText').value = '';
+                // Reload to show new review
+                setTimeout(function() { location.reload(); }, 1200);
+            } else {
+                showMsg('❌ ' + (data.message || 'Error submitting review.'), '#ef4444');
+            }
+        })
+        .catch(function() {
+            btn.disabled    = false;
+            btn.textContent = 'Submit Review';
+            showMsg('❌ Connection error.', '#ef4444');
+        });
+    }
+
+    function showMsg(text, color) {
+        var msg = document.getElementById('reviewMsg');
+        msg.textContent   = text;
+        msg.style.color   = color;
+        msg.style.display = 'block';
+    }
+
+    // ── Star rating highlight ──
+    // CSS siblings don't work left-to-right so we use JS
+    document.addEventListener('DOMContentLoaded', function() {
+        var labels = document.querySelectorAll('#starPicker label');
+        var inputs = document.querySelectorAll('#starPicker input');
+
+        function highlightStars(upTo) {
+            labels.forEach(function(lbl, idx) {
+                lbl.style.color = idx < upTo ? '#f59e0b' : '#d1d5db';
+            });
+        }
+
+        labels.forEach(function(lbl, idx) {
+            // Hover: light up stars 1 to idx+1
+            lbl.addEventListener('mouseenter', function() {
+                highlightStars(idx + 1);
+            });
+            // Mouse leave: revert to selected value
+            lbl.addEventListener('mouseleave', function() {
+                var checked = document.querySelector('#starPicker input:checked');
+                highlightStars(checked ? parseInt(checked.value) : 0);
+            });
+            // Click: select and keep highlighted
+            lbl.addEventListener('click', function() {
+                inputs[idx].checked = true;
+                highlightStars(idx + 1);
+            });
+        });
+    });
+        
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('/Wishlist/GetWishlistIds')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var prodId = @Model.Product.product_id;
+                if (data.ids && data.ids.includes(prodId)) {
+                    var btn = document.getElementById('qvWishlistBtn');
+                    if (btn) {
+                        btn.textContent = '❤️ Wishlisted';
+                        btn.title = 'Already in wishlist';
+                        btn.style.borderColor = '#fca5a5';
+                        btn.style.color = '#ef4444';
+                        btn.style.background = '#fef2f2';
+                    }
+                }
+            })
+            .catch(function () {});
+    });
+
+</script>

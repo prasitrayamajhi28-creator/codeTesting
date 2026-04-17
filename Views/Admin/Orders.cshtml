@@ -1,0 +1,458 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Orders";
+}
+@model List<testingCode.Models.Order>
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Breadcrumb ── -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Orders</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <i class="fa fa-house text-indigo-400 mr-1 text-xs"></i>
+            Home &rsaquo;
+            <span class="text-indigo-500 dark:text-indigo-400">All Orders</span>
+        </p>
+    </div>
+
+    <!-- ── Stats Row ── -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+
+        @{
+            int totalOrders = Model.Count;
+            int paidOrders = Model.Count(o => o.payment_status == "Paid");
+            int pendingOrders = Model.Count(o => o.payment_status == "Pending");
+            int failedOrders = Model.Count(o => o.payment_status == "Failed");
+            decimal totalRev = Model.Where(o => o.payment_status == "Paid").Sum(o => o.total_amount);
+            int procOrders = Model.Count(o => (o.delivery_status ?? "Processing") == "Processing");
+            int shippedOrders = Model.Count(o => (o.delivery_status ?? "Processing") == "Shipped");
+            int delivOrders = Model.Count(o => (o.delivery_status ?? "Processing") == "Delivered");
+            int cancelOrders = Model.Count(o => (o.delivery_status ?? "Processing") == "Cancelled");
+        }
+
+        <!-- Total Orders -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Total Orders</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#818cf8);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-bag-shopping" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-gray-800 dark:text-white">@totalOrders</p>
+        </div>
+
+        <!-- Paid -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Paid</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#10b981,#34d399);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-circle-check" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400">@paidOrders</p>
+        </div>
+
+        <!-- Pending -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Pending (COD)</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#fbbf24);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-clock" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-amber-600 dark:text-amber-400">@pendingOrders</p>
+        </div>
+
+        <!-- Revenue -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Revenue</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#a78bfa);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-sack-dollar" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-violet-600 dark:text-violet-400">Rs @totalRev.ToString("N0")</p>
+        </div>
+
+    </div>
+
+    <!-- ── Main Card ── -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+        <!-- Card Header -->
+        <div style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+                    padding:20px 24px; display:flex; align-items:center;
+                    justify-content:space-between; gap:14px;
+                    position:relative; overflow:hidden;">
+            <!-- dot pattern -->
+            <div style="position:absolute;inset:0;
+                        background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+            <div style="display:flex;align-items:center;gap:14px;position:relative;z-index:1;">
+                <div style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.2);
+                             border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;
+                             justify-content:center;flex-shrink:0;">
+                    <i class="fa fa-receipt" style="color:#fff;font-size:16px;"></i>
+                </div>
+                <div>
+                    <p style="font-weight:800;color:#fff;font-size:16px;font-family:'Outfit',sans-serif;margin-bottom:2px;">
+                        All Orders
+                    </p>
+                    <p style="color:rgba(255,255,255,0.7);font-size:12px;">
+                        @Model.Count order@(Model.Count != 1 ? "s" : "") total
+                    </p>
+                </div>
+            </div>
+            <!-- Search box -->
+            <div style="position:relative;z-index:1;">
+                <input type="text" id="orderSearch"
+                       onkeyup="filterOrders()"
+                       placeholder="Search orders..."
+                       class="text-sm rounded-xl px-4 py-2 pr-10 bg-white/20 border border-white/30
+                              text-white placeholder-white/60 outline-none focus:bg-white/30
+                              transition-all w-48 sm:w-64" />
+                <i class="fa fa-magnifying-glass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.6);font-size:12px;"></i>
+            </div>
+        </div>
+
+        <!-- ── Payment filter tabs ── -->
+        <div class="flex items-center gap-1 px-3 pt-3 pb-1 overflow-x-auto">
+            <span class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mr-2 whitespace-nowrap">
+                <i class="fa fa-credit-card mr-1"></i>Payment:
+            </span>
+            <button onclick="filterByPayment('all')"
+                    id="ptab-all"
+                    class="ptab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                All (@Model.Count)
+            </button>
+            <button onclick="filterByPayment('Paid')"
+                    id="ptab-Paid"
+                    class="ptab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ✅ Paid (@paidOrders)
+            </button>
+            <button onclick="filterByPayment('Pending')"
+                    id="ptab-Pending"
+                    class="ptab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                🕐 Pending (@pendingOrders)
+            </button>
+            <button onclick="filterByPayment('Failed')"
+                    id="ptab-Failed"
+                    class="ptab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ❌ Failed (@failedOrders)
+            </button>
+        </div>
+
+        <!-- ── Delivery filter tabs ── -->
+        <div class="flex items-center gap-1 px-3 pt-1 pb-3 border-b border-gray-100 dark:border-slate-600 overflow-x-auto">
+            <span class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mr-2 whitespace-nowrap">
+                <i class="fa fa-truck mr-1"></i>Delivery:
+            </span>
+            <button onclick="filterByDelivery('all')"
+                    id="dtab-all"
+                    class="dtab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                All (@Model.Count)
+            </button>
+            <button onclick="filterByDelivery('Processing')"
+                    id="dtab-Processing"
+                    class="dtab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ⚙️ Processing (@procOrders)
+            </button>
+            <button onclick="filterByDelivery('Shipped')"
+                    id="dtab-Shipped"
+                    class="dtab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                🚚 Shipped (@shippedOrders)
+            </button>
+            <button onclick="filterByDelivery('Delivered')"
+                    id="dtab-Delivered"
+                    class="dtab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ✅ Delivered (@delivOrders)
+            </button>
+            <button onclick="filterByDelivery('Cancelled')"
+                    id="dtab-Cancelled"
+                    class="dtab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ❌ Cancelled (@cancelOrders)
+            </button>
+        </div>
+
+        <!-- ── Table ── -->
+        @if (!Model.Any())
+        {
+            <!-- Empty state -->
+            <div class="text-center py-16">
+                <div style="width:72px;height:72px;border-radius:20px;background:#f3f4f6;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <i class="fa fa-bag-shopping" style="font-size:28px;color:#d1d5db;"></i>
+                </div>
+                <p class="font-bold text-gray-400 text-base">No orders yet</p>
+                <p class="text-sm text-gray-400 mt-1">Orders will appear here once customers start purchasing.</p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left" id="ordersTable">
+                    <thead>
+                        <tr class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider
+                                       bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-600">
+                            <th class="px-5 py-3">#</th>
+                            <th class="px-5 py-3">Order ID</th>
+                            <th class="px-5 py-3">Customer</th>
+                            <th class="px-5 py-3">Items</th>
+                            <th class="px-5 py-3">Amount</th>
+                            <th class="px-5 py-3">Payment</th>
+                            <th class="px-5 py-3">Delivery</th>
+                            <th class="px-5 py-3">Date</th>
+                            <th class="px-5 py-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 dark:divide-slate-600" id="ordersTbody">
+
+                        @{
+                            int idx = 1;
+                        }
+                        @foreach (var order in Model)
+                        {
+                            <!-- status class for JS filtering -->
+                            <tr class="order-row hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors"
+                                data-status="@order.payment_status" @* kept for compatibility *@
+                                data-payment="@order.payment_status"
+                                data-delivery="@(order.delivery_status ?? "Processing")"
+                                data-search="@order.order_id @(order.customer?.cust_name ?? "") @order.payment_status @(order.delivery_status ?? "Processing") @order.order_date.ToString("dd MMM yyyy")">
+
+                                <!-- # -->
+                                <td class="px-5 py-4 text-gray-400 dark:text-gray-500 font-medium">@idx</td>
+
+                                <!-- Order ID -->
+                                <td class="px-5 py-4">
+                                    <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+                                                         border-radius:999px;background:#eef2ff;color:#4f46e5;
+                                                         font-size:11px;font-weight:800;"
+                                          class="dark:bg-indigo-900/30 dark:text-indigo-300">
+                                        <i class="fa fa-hashtag" style="font-size:9px;"></i>@order.order_id
+                                    </span>
+                                </td>
+
+                                <!-- Customer -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <!-- Avatar circle with initials -->
+                                        @{
+                                            string name = order.customer?.cust_name ?? "?";
+                                            string initial = name.Length > 0 ? name[0].ToString().ToUpper() : "?";
+                                        }
+                                        @if (!string.IsNullOrEmpty(order.customer?.customer_image))
+                                        {
+                                            <img src="~/customer_image/@order.customer.customer_image"
+                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                                                 style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid #e0e7ff;" />
+                                            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                                                    display:none;align-items:center;justify-content:center;flex-shrink:0;
+                                                                    color:#fff;font-size:13px;font-weight:800;">
+                                                @initial
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                                                    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+                                                                    color:#fff;font-size:13px;font-weight:800;">
+                                                @initial
+                                            </div>
+                                        }
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-gray-800 dark:text-white truncate">
+                                                @(order.customer?.cust_name ?? "Unknown")
+                                            </p>
+                                            <p class="text-xs text-gray-400 truncate">
+                                                @(order.customer?.cust_email ?? "—")
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Items count -->
+                                <td class="px-5 py-4">
+                                    <span class="text-gray-700 dark:text-gray-300 font-semibold">
+                                        @(order.orderItems?.Count ?? 0) item@(order.orderItems?.Count != 1 ? "s" : "")
+                                    </span>
+                                </td>
+
+                                <!-- Amount -->
+                                <td class="px-5 py-4">
+                                    <span class="font-bold text-gray-800 dark:text-white">
+                                        Rs @order.total_amount.ToString("N0")
+                                    </span>
+                                </td>
+
+                                <!-- Payment status badge -->
+                                <td class="px-5 py-4">
+                                    @if (order.payment_status == "Paid")
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+                                                                 border-radius:999px;background:#d1fae5;color:#065f46;
+                                                                 font-size:11px;font-weight:700;">
+                                            <i class="fa fa-circle-check" style="font-size:9px;"></i> Paid
+                                        </span>
+                                    }
+                                    else if (order.payment_status == "Pending")
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+                                                                 border-radius:999px;background:#fef3c7;color:#92400e;
+                                                                 font-size:11px;font-weight:700;">
+                                            <i class="fa fa-clock" style="font-size:9px;"></i> Pending
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+                                                                 border-radius:999px;background:#fee2e2;color:#991b1b;
+                                                                 font-size:11px;font-weight:700;">
+                                            <i class="fa fa-circle-xmark" style="font-size:9px;"></i> @order.payment_status
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- Delivery status badge -->
+                                <td class="px-5 py-4">
+                                    @{
+                                        var dlvBadge = order.delivery_status ?? "Processing";
+                                    }
+                                    @if (dlvBadge == "Processing")
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;">
+                                            <i class="fa fa-gear" style="font-size:9px;"></i> Processing
+                                        </span>
+                                    }
+                                    else if (dlvBadge == "Shipped")
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;">
+                                            <i class="fa fa-truck" style="font-size:9px;"></i> Shipped
+                                        </span>
+                                    }
+                                    else if (dlvBadge == "Delivered")
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;">
+                                            <i class="fa fa-circle-check" style="font-size:9px;"></i> Delivered
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;">
+                                            <i class="fa fa-circle-xmark" style="font-size:9px;"></i> Cancelled
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- Date -->
+                                <td class="px-5 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                    <div class="text-xs">@order.order_date.ToString("dd MMM yyyy")</div>
+                                    <div class="text-xs text-gray-400">@order.order_date.ToString("hh:mm tt")</div>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-5 py-4 text-center">
+                                    <a href="@Url.Action("OrderDetails", "Admin", new { id = order.order_id })"
+                                       style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;
+                                                      border-radius:8px;background:linear-gradient(135deg,#4f46e5,#7c3aed);
+                                                      color:#fff;font-size:11px;font-weight:700;text-decoration:none;
+                                                      box-shadow:0 2px 8px rgba(79,70,229,0.3);
+                                                      transition:opacity 0.2s;"
+                                       onmouseover="this.style.opacity='0.85'"
+                                       onmouseout="this.style.opacity='1'">
+                                        <i class="fa fa-eye" style="font-size:10px;"></i> View
+                                    </a>
+                                </td>
+
+                            </tr>
+                            idx++;
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- No results row (hidden by default, shown by JS when search finds nothing) -->
+            <div id="noResults" class="hidden text-center py-10">
+                <i class="fa fa-magnifying-glass" style="font-size:28px;color:#d1d5db;display:block;margin-bottom:10px;"></i>
+                <p class="text-gray-400 font-semibold">No orders match your search.</p>
+            </div>
+        }
+
+    </div>@* end main card *@
+
+</div>
+
+<script>
+    // Active filter state
+    var activePayment  = 'all';
+    var activeDelivery = 'all';
+
+    // Apply both filters together
+    function applyFilters() {
+        var query = (document.getElementById('orderSearch')?.value || '').toLowerCase();
+        var rows  = document.querySelectorAll('.order-row');
+        var count = 0;
+
+        rows.forEach(function(row) {
+            var matchPayment  = activePayment  === 'all' || row.dataset.payment  === activePayment;
+            var matchDelivery = activeDelivery === 'all' || row.dataset.delivery === activeDelivery;
+            var matchSearch   = !query || (row.dataset.search || '').toLowerCase().includes(query);
+
+            if (matchPayment && matchDelivery && matchSearch) {
+                row.style.display = '';
+                count++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        var noResults = document.getElementById('noResults');
+        if (noResults) noResults.classList.toggle('hidden', count > 0);
+    }
+
+    // ── Payment filter ──
+    function filterByPayment(status) {
+        activePayment = status;
+
+        document.querySelectorAll('.ptab-btn').forEach(function(btn) {
+            btn.classList.remove('bg-indigo-100','text-indigo-700','dark:bg-indigo-900/40','dark:text-indigo-300');
+            btn.classList.add('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+        });
+        var active = document.getElementById('ptab-' + status);
+        if (active) {
+            active.classList.remove('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+            active.classList.add('bg-indigo-100','text-indigo-700','dark:bg-indigo-900/40','dark:text-indigo-300');
+        }
+        applyFilters();
+    }
+
+    // ── Delivery filter ──
+    function filterByDelivery(status) {
+        activeDelivery = status;
+
+        document.querySelectorAll('.dtab-btn').forEach(function(btn) {
+            btn.classList.remove('bg-emerald-100','text-emerald-700','dark:bg-emerald-900/40','dark:text-emerald-300');
+            btn.classList.add('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+        });
+        var active = document.getElementById('dtab-' + status);
+        if (active) {
+            active.classList.remove('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+            active.classList.add('bg-emerald-100','text-emerald-700','dark:bg-emerald-900/40','dark:text-emerald-300');
+        }
+        applyFilters();
+    }
+
+    // ── Search ──
+    function filterOrders() {
+        applyFilters();
+    }
+</script>

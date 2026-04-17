@@ -1,0 +1,123 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model Customer
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- Breadcrumb -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Customer Details</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <i class="fa fa-users text-indigo-400 mr-1 text-xs"></i>
+            Home &rsaquo;
+            <a href="@Url.Action("fetchCustomers", "Admin")" class="text-indigo-500 hover:underline">Customers</a>
+            &rsaquo; <span class="text-gray-500 dark:text-gray-400">@Model.cust_name</span>
+        </p>
+    </div>
+
+    <!-- Main card -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 p-6 sm:p-8 max-w-3xl mx-auto">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 mb-3">
+                <i class="fa-solid fa-user text-indigo-600 dark:text-indigo-400 text-lg"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white">@Model.cust_name</h2>
+            <p class="text-gray-400 dark:text-gray-500 text-sm mt-1">Complete customer information</p>
+        </div>
+
+        <!-- Profile Image -->
+        <div class="flex justify-center mb-8">
+            <div class="relative">
+                <div class="w-36 h-36 rounded-full overflow-hidden border-4 border-indigo-500 shadow-lg shadow-indigo-200 dark:shadow-indigo-900/40">
+                    <img src="~/customer_image/@Model.customer_image"
+                         alt="Customer Image"
+                         class="w-full h-full object-cover"
+                         asp-append-version="true"
+                         onerror="this.src='/images/no-image.png'" />
+                </div>
+                <!-- online dot -->
+                <span class="absolute bottom-2 right-2 w-4 h-4 bg-emerald-400 rounded-full border-2 border-white dark:border-slate-700"></span>
+            </div>
+        </div>
+
+        <!-- Details Table -->
+        <div class="overflow-hidden rounded-xl border border-gray-100 dark:border-slate-600 mb-8">
+            <table class="w-full text-left text-sm">
+                <tbody class="divide-y divide-gray-50 dark:divide-slate-600">
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold w-1/3">
+                            <i class="fa fa-phone text-indigo-400 mr-2 text-xs"></i>Phone
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_phone</td>
+                    </tr>
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold">
+                            <i class="fa fa-envelope text-indigo-400 mr-2 text-xs"></i>Email
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_email</td>
+                    </tr>
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold">
+                            <i class="fa fa-venus-mars text-indigo-400 mr-2 text-xs"></i>Gender
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_gender</td>
+                    </tr>
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold">
+                            <i class="fa fa-globe text-indigo-400 mr-2 text-xs"></i>Country
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_country</td>
+                    </tr>
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold">
+                            <i class="fa fa-city text-indigo-400 mr-2 text-xs"></i>City
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_city</td>
+                    </tr>
+                    <tr class="hover:bg-indigo-50/40 dark:hover:bg-indigo-900/10 transition-colors">
+                        <th class="px-5 py-3.5 bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-gray-400 font-semibold">
+                            <i class="fa fa-location-dot text-indigo-400 mr-2 text-xs"></i>Address
+                        </th>
+                        <td class="px-5 py-3.5 font-semibold text-gray-800 dark:text-gray-200">@Model.cust_address</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap justify-center gap-3">
+
+            <a asp-action="fetchCustomers" asp-controller="Admin"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+                      border border-gray-200 dark:border-slate-500
+                      text-gray-600 dark:text-gray-300
+                      hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors">
+                <i class="fa fa-arrow-left text-xs"></i> Back
+            </a>
+
+            <a href="@Url.Action("updateCustomer", "Admin", new { id = Model.cust_id })"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+                      bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700
+                      text-amber-700 dark:text-amber-300
+                      hover:bg-amber-500 hover:text-white hover:border-amber-500
+                      dark:hover:bg-amber-500 dark:hover:text-white transition-all duration-200">
+                <i class="fa fa-pen text-xs"></i> Update
+            </a>
+
+            <a href="@Url.Action("deleteConfirmCustomer", "Admin", new { id = Model.cust_id })"
+               onclick="return confirm('Are you sure you want to delete this customer?')"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+                      bg-rose-100 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-700
+                      text-rose-600 dark:text-rose-400
+                      hover:bg-rose-600 hover:text-white hover:border-rose-600
+                      dark:hover:bg-rose-600 dark:hover:text-white transition-all duration-200">
+                <i class="fa fa-trash text-xs"></i> Delete
+            </a>
+
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,93 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model Category
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Breadcrumb ── -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Add Category</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <i class="fa fa-tags text-indigo-400 mr-1 text-xs"></i>
+            Home &rsaquo;
+            <a href="@Url.Action("fetchCategory", "Admin")" class="text-indigo-500 hover:underline">Categories</a>
+            &rsaquo; <span class="text-gray-500 dark:text-gray-400">Add</span>
+        </p>
+    </div>
+
+    <div class="max-w-md mx-auto">
+        <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+            <!-- ── Card Header ── -->
+            <div style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+                        padding:18px 24px; display:flex; align-items:center; gap:14px;
+                        position:relative; overflow:hidden;">
+                <div style="position:absolute;inset:0;
+                            background-image:url(\" data:image /svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg' %3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.12' /%3E%3C/svg%3E\");"></div>
+                <div style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,0.2);
+                             border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;
+                             justify-content:center;flex-shrink:0;position:relative;z-index:1;">
+                    <i class="fa fa-pen" style="color:#fff;font-size:14px;"></i>
+                </div>
+                <div style="position:relative;z-index:1;">
+                    <p style="font-weight:800;color:#fff;font-size:15px;
+                               font-family:'Outfit',sans-serif;margin-bottom:2px;">
+                       Add Category
+                    </p>
+                   
+                </div>
+            </div>
+
+      
+
+            <!-- ── Form ── -->
+            <form method="post" class="p-6 space-y-5">
+
+                
+
+                <!-- Category Name -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                        New Category Name <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <i class="fa fa-tag absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm"></i>
+                        <input type="text"
+                               name="cat_name"
+                               placeholder="Enter new category name"
+                               required
+                               class="w-full pl-10 pr-4 py-2.5 rounded-xl
+                                      border border-gray-200 dark:border-slate-500
+                                      bg-gray-50 dark:bg-slate-600
+                                      text-gray-800 dark:text-gray-200
+                                      placeholder-gray-400 dark:placeholder-gray-500 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                                      transition-all" />
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-100 dark:border-slate-600 pt-1"></div>
+
+                <!-- Buttons -->
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-3">
+                    <a href="@Url.Action("fetchCategory", "Admin")"
+                       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+                              border border-gray-200 dark:border-slate-500
+                              text-gray-600 dark:text-gray-300 text-sm font-semibold
+                              hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors">
+                        <i class="fa fa-xmark text-xs"></i> Cancel
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl
+                                   bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold
+                                   shadow-md shadow-indigo-200 dark:shadow-indigo-900/40 transition-all">
+                        <i class="fa fa-floppy-disk text-xs"></i> Add Category
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

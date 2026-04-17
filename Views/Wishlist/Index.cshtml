@@ -1,0 +1,785 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "My Wishlist";
+}
+@model List<testingCode.Models.Wishlist>
+
+<style>
+    /* ── Hero ── */
+    .wl-hero {
+        background: linear-gradient(135deg, #2d0a5a 0%, #4a1a8c 60%, #1a0533 100%);
+        padding: 52px 24px 40px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .wl-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 15% 50%, rgba(180,77,255,0.18) 0%, transparent 55%), radial-gradient(circle at 85% 50%, rgba(108,43,217,0.22) 0%, transparent 55%);
+            pointer-events: none;
+        }
+
+        .wl-hero h1 {
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+            .wl-hero h1 span {
+                color: #f472b6;
+            }
+
+        .wl-hero p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+    /* ── Stats strip ── */
+    .wl-stats {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        background: #fff;
+        border-bottom: 1px solid #ede9fe;
+        flex-wrap: wrap;
+    }
+
+    .wl-stat {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        padding: 18px 12px;
+        border-right: 1px solid #f0e7ff;
+    }
+
+        .wl-stat:last-child {
+            border-right: none;
+        }
+
+    .wl-stat-num {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #6c2bd9;
+    }
+
+    .wl-stat-label {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+    }
+
+    /* ── Toolbar ── */
+    .wl-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 24px;
+        background: #faf7ff;
+        border-bottom: 1px solid #ede9fe;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .wl-toolbar-info {
+        font-size: 0.88rem;
+        color: #6b7280;
+    }
+
+        .wl-toolbar-info strong {
+            color: #2d0a5a;
+            font-weight: 700;
+        }
+
+    .wl-toolbar-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-move-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(108,43,217,0.3);
+        transition: opacity 0.2s, transform 0.15s;
+    }
+
+        .btn-move-all:hover {
+            opacity: 0.87;
+            transform: translateY(-1px);
+        }
+
+    .btn-clear-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: #fff;
+        color: #ef4444;
+        border: 1.5px solid #fecaca;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+    }
+
+        .btn-clear-all:hover {
+            background: #fef2f2;
+            border-color: #f87171;
+        }
+
+    /* ── Product grid ── */
+    .wl-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 22px;
+        padding: 28px 24px;
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    /* ── Card ── */
+    .wl-card {
+        background: #fff;
+        border-radius: 18px;
+        border: 1.5px solid #f0e7ff;
+        box-shadow: 0 2px 14px rgba(108,43,217,0.07);
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+        .wl-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 36px rgba(108,43,217,0.15);
+        }
+
+        .wl-card.removing {
+            animation: cardOut 0.35s ease forwards;
+            pointer-events: none;
+        }
+
+    @@keyframes cardOut {
+        to {
+            opacity: 0;
+            transform: scale(0.88);
+        }
+    }
+
+    /* Discount badge */
+    .wl-badge-sale {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 3;
+        background: #ef4444;
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 20px;
+        letter-spacing: 0.04em;
+    }
+
+    /* Remove button (top right) */
+    .wl-remove-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 3;
+        width: 34px;
+        height: 34px;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: background 0.2s, transform 0.2s;
+    }
+
+        .wl-remove-btn:hover {
+            background: #fef2f2;
+            transform: scale(1.12);
+        }
+
+    /* Image */
+    .wl-img {
+        width: 100%;
+        height: 195px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #faf7ff;
+        overflow: hidden;
+    }
+
+        .wl-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s;
+        }
+
+    .wl-card:hover .wl-img img {
+        transform: scale(1.06);
+    }
+
+    /* Body */
+    .wl-body {
+        padding: 15px;
+    }
+
+    .wl-cat-tag {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: #8b5cf6;
+        margin-bottom: 5px;
+    }
+
+    .wl-prod-name {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #1a0533;
+        margin-bottom: 8px;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .wl-price-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .wl-price-new {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #6c2bd9;
+    }
+
+    .wl-price-old {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        text-decoration: line-through;
+    }
+
+    .wl-added-date {
+        font-size: 0.7rem;
+        color: #c4b5fd;
+        margin-bottom: 14px;
+    }
+
+    /* Action buttons */
+    .wl-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .wl-btn-cart {
+        flex: 1;
+        padding: 9px 0;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .wl-btn-cart:hover {
+            opacity: 0.85;
+        }
+
+        .wl-btn-cart:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .wl-btn-view {
+        padding: 9px 13px;
+        background: #f5f3ff;
+        color: #6c2bd9;
+        border: 1.5px solid #ede9fe;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        transition: background 0.2s;
+    }
+
+        .wl-btn-view:hover {
+            background: #ede9fe;
+        }
+
+    /* ── Empty state ── */
+    .wl-empty {
+        text-align: center;
+        padding: 80px 24px 100px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .wl-empty-icon {
+        font-size: 4rem;
+        margin-bottom: 18px;
+        display: block;
+        animation: hb 1.5s ease-in-out infinite;
+    }
+
+    @@keyframes hb {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        15% {
+            transform: scale(1.18);
+        }
+
+        30% {
+            transform: scale(1);
+        }
+
+        45% {
+            transform: scale(1.12);
+        }
+
+        60% {
+            transform: scale(1);
+        }
+    }
+
+    .wl-empty h3 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #2d0a5a;
+        margin-bottom: 10px;
+    }
+
+    .wl-empty p {
+        color: #6b7280;
+        font-size: 0.9rem;
+        line-height: 1.65;
+        margin-bottom: 26px;
+    }
+
+    .wl-empty-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 30px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        text-decoration: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 6px 20px rgba(108,43,217,0.35);
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+        .wl-empty-cta:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+    /* ── Toast ── */
+    .wl-toast {
+        position: fixed;
+        bottom: 28px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 18px;
+        background: #fff;
+        border: 1.5px solid #c4b5fd;
+        border-left: 5px solid #7c3aed;
+        border-radius: 14px;
+        font-size: 0.87rem;
+        font-weight: 600;
+        color: #1a0533;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.11);
+        min-width: 230px;
+        pointer-events: none;
+        animation: wlIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+
+        .wl-toast.wl-error {
+            border-left-color: #ef4444;
+            border-color: #fecaca;
+        }
+
+        .wl-toast.wl-hiding {
+            animation: wlOut 0.28s ease forwards;
+        }
+
+    @@keyframes wlIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px) scale(.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @@keyframes wlOut {
+        to {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .wl-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .wl-img {
+            height: 145px;
+        }
+
+        .wl-body {
+            padding: 11px;
+        }
+
+        .wl-stat-num {
+            font-size: 1.25rem;
+        }
+    }
+
+    @@media (max-width: 380px) {
+        .wl-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@{
+    int totalItems = Model?.Count ?? 0;
+    decimal totalValue = 0;
+    int onSaleCount = 0;
+
+    if (Model != null)
+    {
+        foreach (var w in Model)
+        {
+            decimal raw = Convert.ToDecimal(w.product?.product_price ?? "0");
+            decimal dis = Convert.ToDecimal(w.product?.product_dis_price ?? "0");
+            bool onSale = dis > 0 && dis < raw;
+            totalValue += onSale ? dis : raw;
+            if (onSale) onSaleCount++;
+        }
+    }
+}
+
+<!-- Hero -->
+<div class="wl-hero">
+    <h1>My <span>Wishlist</span> 🤍</h1>
+    <p>Products you love, saved for later</p>
+</div>
+
+@if (totalItems > 0)
+{
+    <!-- Stats -->
+    <div class="wl-stats">
+        <div class="wl-stat">
+            <div class="wl-stat-num" id="wlTotalCount">@totalItems</div>
+            <div class="wl-stat-label">Saved Items</div>
+        </div>
+        <div class="wl-stat">
+            <div class="wl-stat-num">Rs @totalValue.ToString("N0")</div>
+            <div class="wl-stat-label">Total Value</div>
+        </div>
+        <div class="wl-stat">
+            <div class="wl-stat-num">@onSaleCount</div>
+            <div class="wl-stat-label">On Sale</div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="wl-toolbar" id="wlToolbar">
+        <div class="wl-toolbar-info">
+            <strong id="wlCountLabel">@totalItems item@(totalItems == 1 ? "" : "s")</strong> saved
+        </div>
+        <div class="wl-toolbar-actions">
+            <button class="btn-move-all" onclick="moveAllToCart()">🛒 Move All to Cart</button>
+            <button class="btn-clear-all" onclick="clearAll()">🗑 Clear All</button>
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="wl-grid" id="wlGrid">
+        @foreach (var item in Model)
+        {
+            decimal raw = Convert.ToDecimal(item.product?.product_price ?? "0");
+            decimal dis = Convert.ToDecimal(item.product?.product_dis_price ?? "0");
+            bool sale = dis > 0 && dis < raw;
+            decimal show = sale ? dis : raw;
+            int pct = sale ? (int)Math.Round((raw - dis) / raw * 100) : 0;
+
+            <div class="wl-card" id="wlCard_@item.wishlist_id">
+
+                @if (sale)
+                {
+                    <span class="wl-badge-sale">-@pct%</span>
+                }
+
+                <!-- Remove button -->
+                <button class="wl-remove-btn"
+                        onclick="removeItem(@item.wishlist_id)"
+                        title="Remove from wishlist">
+                    ❌
+                </button>
+
+                <!-- Image -->
+                <div class="wl-img">
+                    <img src="~/product_image/@item.product?.product_image"
+                         alt="@item.product?.product_name"
+                         onerror="this.src='/images/no-image.png'" />
+                </div>
+
+                <!-- Body -->
+                <div class="wl-body">
+                    <div class="wl-cat-tag">@item.product?.category?.cat_name</div>
+                    <div class="wl-prod-name">@item.product?.product_name</div>
+                    <div class="wl-price-row">
+                        <span class="wl-price-new">Rs @show.ToString("N0")</span>
+                        @if (sale)
+                        {
+                            <span class="wl-price-old">Rs @raw.ToString("N0")</span>
+                        }
+                    </div>
+                    <div class="wl-added-date">Saved @item.added_date.ToString("MMM dd, yyyy")</div>
+
+                    <div class="wl-btns">
+                        <button class="wl-btn-cart"
+                                id="cartBtn_@item.wishlist_id"
+                                onclick="moveToCart(@item.wishlist_id, this)">
+                            🛒 Add to Cart
+                        </button>
+                        <a href="@Url.Action("QuickView", "Home", new { id = item.product_id })"
+                           class="wl-btn-view"
+                           title="View product">👁</a>
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="wl-empty" id="wlEmpty">
+        <span class="wl-empty-icon">🤍</span>
+        <h3>Your wishlist is empty</h3>
+        <p>Tap the heart icon on any product to save it here. Come back anytime to shop what you love.</p>
+        <a href="/" class="wl-empty-cta">🛍️ Start Shopping</a>
+    </div>
+}
+
+<script>
+    var currentCount = @totalItems;
+
+    // ── Toast ──
+    function wlToast(msg, isError) {
+        var old = document.getElementById('_wlToast');
+        if (old) old.remove();
+        var t = document.createElement('div');
+        t.id = '_wlToast';
+        t.className = 'wl-toast' + (isError ? ' wl-error' : '');
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(function () {
+            t.classList.add('wl-hiding');
+            setTimeout(function () { t.remove(); }, 300);
+        }, 3000);
+    }
+
+    // ── Update count label and navbar badge ──
+    function setCount(n) {
+        currentCount = n;
+        var label = document.getElementById('wlCountLabel');
+        if (label) label.textContent = n + ' item' + (n === 1 ? '' : 's');
+        var total = document.getElementById('wlTotalCount');
+        if (total) total.textContent = n;
+        // Navbar wishlist badge
+        var badge = document.querySelector('.wishlist-badge');
+        if (badge) {
+            badge.textContent = n;
+            badge.style.display = n > 0 ? '' : 'none';
+        }
+    }
+
+    // ── Remove a single item ──
+    function removeItem(wid) {
+        var card = document.getElementById('wlCard_' + wid);
+        var fd = new FormData();
+        fd.append('wishlist_id', wid);
+
+        fetch('/Wishlist/Remove', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.success) return;
+                card.classList.add('removing');
+                setTimeout(function () {
+                    card.remove();
+                    setCount(data.remaining);
+                    if (data.remaining === 0) showEmpty();
+                }, 360);
+                wlToast('Removed from wishlist', false);
+            });
+    }
+
+    // ── Move single item to cart ──
+      function moveToCart(wid, btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Adding...';
+
+        var fd = new FormData();
+        fd.append('wishlist_id', wid);
+
+        fetch('/Wishlist/MoveToCart', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.success) {
+                    btn.disabled = false;
+                    btn.textContent = '🛒 Add to Cart';
+                    wlToast('Something went wrong', true);
+                    return;
+                }
+
+                // Update cart badge in navbar
+                if (typeof updateCartBadge === 'function') {
+                    updateCartBadge(data.cartCount);
+                }
+
+                // Update wishlist badge immediately
+                var wishlistBadge = document.getElementById('wishlistBadge');
+                if (wishlistBadge) {
+                    var newCount = data.wishlistCount;
+                    wishlistBadge.textContent = newCount;
+                    wishlistBadge.style.display = newCount > 0 ? '' : 'none';
+                }
+
+                // Remove card with animation
+                var card = btn.closest('.wl-card');
+                card.classList.add('removing');
+                setTimeout(function () {
+                    card.remove();
+                    setCount(data.wishlistCount);
+                    if (data.wishlistCount === 0) showEmpty();
+                }, 360);
+
+                wlToast('🛒 Moved to cart!', false);
+            })
+            .catch(function () {
+                btn.disabled = false;
+                btn.textContent = '🛒 Add to Cart';
+                wlToast('Connection error', true);
+            });
+    }
+    // ── Move ALL to cart ──
+       function moveAllToCart() {
+        fetch('/Wishlist/MoveAllToCart', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.success) return;
+
+                // Update cart badge in navbar
+                if (typeof updateCartBadge === 'function') updateCartBadge(data.cartCount);
+
+                // Update wishlist badge to 0 immediately
+                var wishlistBadge = document.getElementById('wishlistBadge');
+                if (wishlistBadge) {
+                    wishlistBadge.textContent = '0';
+                    wishlistBadge.style.display = 'none';
+                }
+
+                wlToast('🛒 All items moved to cart!', false);
+                setTimeout(showEmpty, 400);
+            });
+    }
+    
+
+    // ── Clear all ──
+    function clearAll() {
+        if (!confirm('Remove all items from your wishlist?')) return;
+        var cards = document.querySelectorAll('.wl-card');
+        var done = 0;
+
+        cards.forEach(function (card) {
+            var wid = card.id.replace('wlCard_', '');
+            var fd = new FormData();
+            fd.append('wishlist_id', wid);
+            fetch('/Wishlist/Remove', { method: 'POST', body: fd })
+                .then(function () {
+                    done++;
+                    if (done === cards.length) {
+                        wlToast('Wishlist cleared', false);
+                        showEmpty();
+                    }
+                });
+        });
+    }
+
+    // ── Show empty state ──
+    function showEmpty() {
+        var grid    = document.getElementById('wlGrid');
+        var toolbar = document.getElementById('wlToolbar');
+        var stats   = document.querySelector('.wl-stats');
+        if (grid)    grid.remove();
+        if (toolbar) toolbar.remove();
+        if (stats)   stats.remove();
+        setCount(0);
+
+        if (!document.getElementById('wlEmpty')) {
+            var div = document.createElement('div');
+            div.id = 'wlEmpty';
+            div.className = 'wl-empty';
+            div.innerHTML =
+                '<span class="wl-empty-icon">🤍</span>' +
+                '<h3>Your wishlist is empty</h3>' +
+                '<p>Tap the heart icon on any product to save it here.</p>' +
+                '<a href="/" class="wl-empty-cta">🛍️ Start Shopping</a>';
+            document.querySelector('.wl-hero').insertAdjacentElement('afterend', div);
+        }
+    }
+</script>

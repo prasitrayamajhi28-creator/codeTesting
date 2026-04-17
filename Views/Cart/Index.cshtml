@@ -1,0 +1,958 @@
+﻿@model List<testingCode.Models.Cart>
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "My Cart";
+}
+
+@* ── Calculate initial totals on page load ── *@
+@{
+    decimal subtotal = 0;
+    if (Model != null && Model.Count > 0)
+    {
+        foreach (var item in Model)
+        {
+            // Use discounted price if it exists and is > 0, else use normal price
+            decimal price = (Convert.ToDecimal(item.products.product_dis_price) > 0)
+                ? Convert.ToDecimal(item.products.product_dis_price)
+                : Convert.ToDecimal(item.products.product_price);
+
+            subtotal += price * item.product_quantity;
+        }
+    }
+
+    decimal shipping = (subtotal >= 5000) ? 0 : (subtotal > 0 ? 150 : 0);
+    decimal grandTotal = subtotal + shipping;
+    bool cartIsEmpty = (Model == null || Model.Count == 0);
+}
+
+<style>
+    /* ── Page layout: 2 columns ── */
+    .cart-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 40px 48px;
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: #9a87b8;
+        margin-bottom: 8px;
+    }
+
+        .breadcrumb a {
+            color: #9a87b8;
+            text-decoration: none;
+        }
+
+            .breadcrumb a:hover {
+                color: #b44dff;
+            }
+
+        .breadcrumb .current {
+            color: #4b0f8a;
+            font-weight: 700;
+        }
+
+    /* ── Page title row ── */
+    .page-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 4px;
+    }
+
+        .page-title-row h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1a0533;
+        }
+
+            .page-title-row h1 span {
+                color: #b44dff;
+            }
+
+    .btn-clear-cart {
+        padding: 9px 20px;
+        background: none;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #9a87b8;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-clear-cart:hover {
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+
+    /* ── Empty cart ── */
+    .empty-cart {
+        text-align: center;
+        padding: 80px 24px;
+        background: #fff;
+        border-radius: 20px;
+        border: 2px dashed #e2d8f8;
+    }
+
+        .empty-cart .big-icon {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .empty-cart h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1a0533;
+            margin-bottom: 10px;
+        }
+
+        .empty-cart p {
+            font-size: 0.88rem;
+            color: #9a87b8;
+            margin-bottom: 28px;
+        }
+
+    .btn-start-shopping {
+        display: inline-block;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        padding: 13px 36px;
+        border-radius: 24px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 4px 20px rgba(108,43,217,0.35);
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+        .btn-start-shopping:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+    /* ── Left panel ── */
+    .cart-left {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 16px rgba(108,43,217,0.06);
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 18px 24px;
+        border-bottom: 1.5px solid #f3f0ff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .panel-header h2 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #1a0533;
+        }
+
+    .item-count-pill {
+        background: #b44dff;
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 3px 12px;
+        border-radius: 20px;
+    }
+
+    /* ── Each cart row ── */
+    .cart-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #f3f0ff;
+        transition: background 0.15s;
+    }
+
+        .cart-row:last-child {
+            border-bottom: none;
+        }
+
+        .cart-row:hover {
+            background: #faf8ff;
+        }
+
+    /* Product image */
+    .prod-img {
+        width: 88px;
+        height: 88px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #f3f0ff;
+        border: 1.5px solid #ede8f8;
+    }
+
+        .prod-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .prod-img .no-img {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+    /* Product text info */
+    .prod-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .prod-category {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #b44dff;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+    }
+
+    .prod-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1a0533;
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .prod-price-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .prod-dis-price {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #6c2bd9;
+    }
+
+    .prod-ori-price {
+        font-size: 0.75rem;
+        color: #bbb;
+        text-decoration: line-through;
+    }
+
+    .prod-unit-label {
+        font-size: 0.75rem;
+        color: #9a87b8;
+    }
+
+    /* ── Quantity box — HORIZONTAL ── */
+    .qty-box {
+        display: inline-flex; /* side by side */
+        flex-direction: row; /* − number + in a row */
+        align-items: center;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 10px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .qty-btn {
+        width: 36px;
+        height: 36px;
+        background: #f8f5ff;
+        border: none;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #6c2bd9;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .qty-btn:hover {
+            background: #ede8f8;
+        }
+
+        .qty-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+    .qty-number {
+        min-width: 40px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1a0533;
+        border-left: 1px solid #e2d8f8;
+        border-right: 1px solid #e2d8f8;
+        padding: 0 4px;
+    }
+
+    /* Loading spinner inside qty */
+    .qty-btn.loading {
+        pointer-events: none;
+    }
+
+        .qty-btn.loading span {
+            display: none;
+        }
+
+        .qty-btn.loading::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border: 2px solid #b44dff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: inline-block;
+        }
+    @@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    /* Line total + remove */
+    .prod-total {
+        text-align: right;
+        flex-shrink: 0;
+        min-width: 90px;
+    }
+
+    .line-total {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1a0533;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .btn-remove {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #ccc;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.2s;
+        padding: 0;
+    }
+
+        .btn-remove:hover {
+            color: #f43f5e;
+        }
+
+    /* Fade-out animation when row is removed */
+    .cart-row.removing {
+        animation: fadeOut 0.35s ease forwards;
+    }
+    @@keyframes fadeOut {
+        to
+
+    {
+        opacity: 0;
+        max-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    }
+
+    /* ── Right panel — summary ── */
+    .cart-right {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 16px rgba(108,43,217,0.06);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-body {
+        padding: 22px 24px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        font-size: 0.85rem;
+    }
+
+        .summary-row .label {
+            color: #7a5fa0;
+        }
+
+        .summary-row .value {
+            font-weight: 700;
+            color: #1a0533;
+        }
+
+            .summary-row .value.free {
+                color: #10b981;
+            }
+
+    .summary-line {
+        height: 1px;
+        background: #f3f0ff;
+        margin: 16px 0;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .total-label {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1a0533;
+    }
+
+    .total-value {
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: #6c2bd9;
+    }
+
+    .shipping-notice {
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .shipping-notice.free {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #065f46;
+        }
+
+        .shipping-notice.alert {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #92400e;
+        }
+
+    .btn-checkout {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+        box-shadow: 0 4px 20px rgba(108,43,217,0.35);
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+        .btn-checkout:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+    .btn-continue {
+        display: block;
+        width: 100%;
+        padding: 11px;
+        margin-top: 10px;
+        background: transparent;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #7a5fa0;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .btn-continue:hover {
+            border-color: #b44dff;
+            color: #b44dff;
+        }
+
+    .trust-section {
+        border-top: 1px solid #f3f0ff;
+        padding: 16px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .trust-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.74rem;
+        color: #9a87b8;
+    }
+
+    /* Responsive */
+    @@media (max-width: 1024px) {
+        .cart-page {
+            grid-template-columns: 1fr;
+            padding: 28px 20px;
+        }
+
+        .cart-right {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 580px) {
+        .cart-row {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .prod-img {
+            width: 68px;
+            height: 68px;
+        }
+
+        .prod-total {
+            min-width: auto;
+        }
+    }
+</style>
+
+<div class="cart-page">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb full-width">
+        <a href="/">🏠 Home</a> ›
+        <a href=@Url.Action("Shop", "Home")>Shop</a> ›
+        <span class="current">My Cart</span>
+    </div>
+
+    <!-- Title row -->
+    <div class="page-title-row full-width">
+        <h1>My Cart <span id="cartCountTitle"></span></h1>
+        @if (!cartIsEmpty)
+        {
+            <form action="/Cart/ClearCart" method="post"
+                  onsubmit="return confirm('Remove all items from your cart?')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-clear-cart">🗑️ Clear Cart</button>
+            </form>
+        }
+    </div>
+
+    @* ── EMPTY STATE ── *@
+    @if (cartIsEmpty)
+    {
+        <div class="empty-cart full-width" id="emptyState">
+            <span class="big-icon">🛒</span>
+            <h2>Your cart is empty!</h2>
+            <p>You haven't added anything yet.<br />Browse our store and find something you love.</p>
+            <a href=@Url.Action("Shop","Home") class="btn-start-shopping">🛍️ Start Shopping</a>
+        </div>
+    }
+    else
+    {
+        <!-- ══ LEFT — Cart Items ══ -->
+        <div class="cart-left" id="cartItemsPanel">
+
+            <div class="panel-header">
+                <h2>Cart Items</h2>
+              
+            </div>
+
+            @foreach (var item in Model)
+            {
+                @* Decide which price to show:
+                   - If product_dis_price > 0 → use discounted price
+                   - else → use normal price  *@
+                decimal disPrice = Convert.ToDecimal(item.products.product_dis_price) > 0
+                ? Convert.ToDecimal(item.products.product_dis_price)
+                : 0;
+                decimal oriPrice = Convert.ToDecimal(item.products.product_price);
+                decimal usePrice = disPrice > 0 ? disPrice : oriPrice;
+                decimal lineTotal = usePrice * item.product_quantity;
+
+                <div class="cart-row" id="row-@item.cart_id" data-cart-id="@item.cart_id">
+
+                    @* Product Image *@
+                    <div class="prod-img">
+                        @if (!string.IsNullOrEmpty(item.products.product_image))
+                        {
+                            <img src="~/product_image/@item.products.product_image"
+                                 alt="@item.products.product_name"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                            <div class="no-img" style="display:none">📦</div>
+                        }
+                        else
+                        {
+                            <div class="no-img">📦</div>
+                        }
+                    </div>
+
+                    @* Product Name & Price *@
+                    <div class="prod-info">
+                        <div class="prod-category">@item.products.category.cat_name</div>
+                        <div class="prod-name" title="@item.products.product_name">
+                            @item.products.product_name
+                        </div>
+                        <div class="prod-price-wrap">
+                            <span class="prod-unit-label">Per item:</span>
+                            <span class="prod-dis-price">Rs @usePrice.ToString("N0")</span>
+                            @* If there is a discount, also show the original price crossed out *@
+                            @if (disPrice > 0)
+                            {
+                                <span class="prod-ori-price">Rs @oriPrice.ToString("N0")</span>
+                            }
+                        </div>
+                    </div>
+
+                    @* ── Quantity Controls (HORIZONTAL − number +) ── *@
+                    @* These buttons call JS — no form, no page reload *@
+                    <div class="qty-box">
+                        <button class="qty-btn"
+                                id="dec-@item.cart_id"
+                                onclick="updateQty(@item.cart_id, 'decrease')"
+                                title="Decrease">
+                            <span>−</span>
+                        </button>
+
+                        <div class="qty-number" id="qty-@item.cart_id">
+                            @item.product_quantity
+                        </div>
+
+                        <button class="qty-btn"
+                                id="inc-@item.cart_id"
+                                onclick="updateQty(@item.cart_id, 'increase')"
+                                title="Increase">
+                            <span>+</span>
+                        </button>
+                    </div>
+
+                    @* Line total + Remove *@
+                    <div class="prod-total">
+                        <span class="line-total" id="line-@item.cart_id">
+                            Rs @lineTotal.ToString("N0")
+                        </span>
+                        <button class="btn-remove"
+                                onclick="removeItem(@item.cart_id)"
+                                title="Remove item">
+                            🗑️ Remove
+                        </button>
+                    </div>
+
+                </div>@* end cart-row *@
+            }
+
+        </div>
+    @* end cart-left *@
+
+
+        <!-- ══ RIGHT — Order Summary ══ -->
+        <div class="cart-right">
+
+            <div class="panel-header">
+                <h2>Order Summary</h2>
+            </div>
+
+            <div class="summary-body">
+
+                @* Shipping notice *@
+                <div id="shippingNotice"
+                     class="shipping-notice @(shipping == 0 ? "free" : "alert")">
+                    @if (shipping == 0)
+                    {
+                        <span>🎉 You qualify for <strong>FREE shipping!</strong></span>
+                    }
+                    else
+                    {
+                        decimal needed = 5000 - subtotal;
+                        <span>🚚 Add <strong>Rs @needed.ToString("N0")</strong> more for FREE shipping!</span>
+                    }
+                </div>
+
+                <div class="summary-row">
+                    <span class="label" id="subtotalLabel">
+                        Subtotal 
+                    </span>
+                    <span class="value" id="subtotalValue">Rs @subtotal.ToString("N0")</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="label">Shipping</span>
+                    <span class="value free" id="shippingValue">
+                        @(shipping == 0 ? "FREE" : "Rs " + shipping.ToString("N0"))
+                    </span>
+                </div>
+
+                <div class="summary-line"></div>
+
+                <div class="total-row">
+                    <span class="total-label">Total</span>
+                    <span class="total-value" id="grandTotalValue">Rs @grandTotal.ToString("N0")</span>
+                </div>
+
+                <a href="/Checkout/Index" class="btn-checkout">Proceed to Checkout →</a>
+                <a href="/shop" class="btn-continue">← Continue Shopping</a>
+
+            </div>
+
+            <div class="trust-section">
+                <div class="trust-item"><span>🔒</span> Secure SSL checkout</div>
+                <div class="trust-item"><span>🔁</span> 30-day easy returns</div>
+                <div class="trust-item"><span>✅</span> 100% genuine products</div>
+                <div class="trust-item"><span>🚚</span> Free delivery over Rs 5000</div>
+            </div>
+
+        </div>
+    @* end cart-right *@
+
+    }@* end else *@
+
+</div>@* end cart-page *@
+
+
+<script>
+    // ─────────────────────────────────────────────────────────────
+    // Get the CSRF token from the hidden input in the page.
+    // ASP.NET requires this for every POST request.
+    // ─────────────────────────────────────────────────────────────
+    function getToken() {
+        var input = document.querySelector('input[name="__RequestVerificationToken"]');
+        return input ? input.value : '';
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // UPDATE QUANTITY (increase or decrease)
+    // Called when + or − is clicked.
+    // Sends a fetch POST to /Cart/UpdateQuantityAjax
+    // Then updates the number and totals on the page — NO RELOAD
+    // ─────────────────────────────────────────────────────────────
+    function updateQty(cartId, action) {
+        // Show loading spinner on the button that was clicked
+        var btnId  = action === 'increase' ? 'inc-' + cartId : 'dec-' + cartId;
+        var btn    = document.getElementById(btnId);
+        btn.classList.add('loading');
+
+        // Send POST request to the controller
+        fetch('/Cart/UpdateQuantityAjax', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'cart_id=' + cartId + '&action=' + action
+            // No CSRF token needed for [HttpPost] without [ValidateAntiForgeryToken]
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            btn.classList.remove('loading');
+
+            if (!data.success) {
+                alert(data.message || 'Something went wrong.');
+                return;
+            }
+
+            // ── Update the quantity number on screen ──
+            document.getElementById('qty-' + cartId).textContent = data.newQty;
+
+            // ── Update the line total for this row ──
+            document.getElementById('line-' + cartId).textContent = 'Rs ' + data.lineTotal;
+
+            // ── Update the summary panel ──
+                // ── Update the summary panel ──
+    updateSummary(data);
+
+    // ── Update cart badge in navbar ──
+    if (typeof updateCartBadge === 'function') updateCartBadge(data.totalQty);
+        })
+        .catch(function() {
+            btn.classList.remove('loading');
+            alert('Connection error. Please try again.');
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // REMOVE ITEM
+    // Called when "Remove" is clicked.
+    // Sends POST to /Cart/RemoveAjax
+    // Smoothly fades out the row — NO RELOAD
+    // ─────────────────────────────────────────────────────────────
+    function removeItem(cartId) {
+        if (!confirm('Remove this item from your cart?')) return;
+
+        // Add fade-out animation to the row
+        var row = document.getElementById('row-' + cartId);
+        row.classList.add('removing');
+
+        fetch('/Cart/RemoveAjax', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'cart_id=' + cartId
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (!data.success) {
+                row.classList.remove('removing');
+                alert(data.message || 'Something went wrong.');
+                return;
+            }
+
+            // Wait for animation to finish, then remove the row from the DOM
+           setTimeout(function() {
+        row.remove();
+
+        // Update item count in header and pill
+        var remaining = data.remainingCount;
+        document.getElementById('cartCountTitle').textContent =
+            '(' + remaining + ' item' + (remaining !== 1 ? 's' : '') + ')';
+        var pill = document.getElementById('itemCountPill');
+        if (pill) pill.textContent =
+            remaining + ' item' + (remaining !== 1 ? 's' : '');
+
+        // Update the summary panel (subtotal, shipping, grand total)
+        updateSummary(data);
+
+        // Update cart badge in navbar
+        if (typeof updateCartBadge === 'function') updateCartBadge(data.totalQty);
+
+        // If no items left, show empty state
+        if (remaining === 0) {
+            showEmptyCart();
+        }
+    }, 370);
+        })
+        .catch(function() {
+            row.classList.remove('removing');
+            alert('Connection error. Please try again.');
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // UPDATE SUMMARY PANEL
+    // Called after every + / − / remove action.
+    // Updates subtotal, shipping, grand total on screen.
+    // ─────────────────────────────────────────────────────────────
+    function updateSummary(data) {
+        // ── Subtotal amount ──
+        var subtotalEl = document.getElementById('subtotalValue');
+        if (subtotalEl) subtotalEl.textContent = 'Rs ' + data.subtotal;
+
+        // ── Subtotal LABEL — updates to show total quantity like "Subtotal (16 items)" ──
+        // data.totalQty comes from the controller: sum of ALL quantities (e.g. 11+3+2 = 16)
+        var subtotalLabel = document.getElementById('subtotalLabel');
+        if (subtotalLabel && data.totalQty !== undefined) {
+            subtotalLabel.textContent = 'Subtotal (' + data.totalQty + ' item' + (data.totalQty !== 1 ? 's' : '') + ')';
+        }
+
+        // ── Shipping ──
+        var shipEl = document.getElementById('shippingValue');
+        if (shipEl) {
+            shipEl.textContent = data.shipping;
+            shipEl.className   = 'value' + (data.isFreeShip ? ' free' : '');
+        }
+
+        // ── Grand total ──
+        var totalEl = document.getElementById('grandTotalValue');
+        if (totalEl) totalEl.textContent = 'Rs ' + data.grandTotal;
+
+        // ── Shipping notice banner ──
+        var notice = document.getElementById('shippingNotice');
+        if (notice) {
+            if (data.isFreeShip) {
+                notice.className = 'shipping-notice free';
+                notice.innerHTML = '<span>🎉 You qualify for <strong>FREE shipping!</strong></span>';
+            } else {
+                var needed = 5000 - parseInt(data.subtotal.replace(/,/g, ''));
+                notice.className = 'shipping-notice alert';
+                notice.innerHTML = '<span>🚚 Add <strong>Rs ' + needed.toLocaleString() + '</strong> more for FREE shipping!</span>';
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // SHOW EMPTY CART STATE
+    // Called when last item is removed.
+    // Replaces the cart grid with the empty message.
+    // ─────────────────────────────────────────────────────────────
+    function showEmptyCart() {
+        // Hide the left and right panels
+        var leftPanel  = document.getElementById('cartItemsPanel');
+        var rightPanel = document.querySelector('.cart-right');
+        var titleRow   = document.querySelector('.page-title-row');
+
+        if (leftPanel)  leftPanel.remove();
+        if (rightPanel) rightPanel.remove();
+
+        // Update the title
+        document.getElementById('cartCountTitle').textContent = '(0 items)';
+
+        // Remove clear cart button
+        if (titleRow) {
+            var form = titleRow.querySelector('form');
+            if (form) form.remove();
+        }
+
+        // Insert empty cart HTML
+        var cartPage = document.querySelector('.cart-page');
+        var emptyDiv = document.createElement('div');
+        emptyDiv.className = 'empty-cart full-width';
+        emptyDiv.innerHTML =
+            '<span class="big-icon">🛒</span>' +
+            '<h2>Your cart is empty!</h2>' +
+            '<p>You have removed all items.<br/>Browse our store and find something you love.</p>' +
+            '<a href="/shop" class="btn-start-shopping">🛍️ Start Shopping</a>';
+        cartPage.appendChild(emptyDiv);
+    }
+</script>

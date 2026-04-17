@@ -1,0 +1,357 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Reviews";
+}
+@model List<testingCode.Models.Review>
+
+@{
+    int total     = Model.Count;
+    int star5     = Model.Count(r => r.rating == 5);
+    int star4     = Model.Count(r => r.rating == 4);
+    int star3     = Model.Count(r => r.rating == 3);
+    int star2     = Model.Count(r => r.rating == 2);
+    int star1     = Model.Count(r => r.rating == 1);
+    double avgRating = Model.Any() ? Model.Average(r => r.rating) : 0;
+}
+
+<div class="px-4 sm:px-6 py-6 min-h-full">
+
+    <!-- ── Breadcrumb ── -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Reviews</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <i class="fa fa-house text-indigo-400 mr-1 text-xs"></i>
+            Home &rsaquo; <span class="text-indigo-500 dark:text-indigo-400">All Reviews</span>
+        </p>
+    </div>
+
+    <!-- ── Summary Cards ── -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+        <!-- Total Reviews -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Total Reviews</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#818cf8);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-comments" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-gray-800 dark:text-white">@total</p>
+        </div>
+
+        <!-- Average Rating -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Avg Rating</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#fbbf24);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-star" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-amber-500">@avgRating.ToString("0.0") ★</p>
+        </div>
+
+        <!-- 5 Star -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">5 Star Reviews</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#10b981,#34d399);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-star" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400">@star5</p>
+        </div>
+
+        <!-- 1 Star -->
+        <div class="bg-white dark:bg-slate-700 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-600">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">1 Star Reviews</span>
+                <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f43f5e,#fb7185);display:flex;align-items:center;justify-content:center;">
+                    <i class="fa fa-star" style="color:#fff;font-size:13px;"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-black text-rose-500">@star1</p>
+        </div>
+
+    </div>
+
+    <!-- ── Main Card ── -->
+    <div class="bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-600 overflow-hidden">
+
+        <!-- Card Header -->
+        <div style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+                    padding:20px 24px;display:flex;align-items:center;
+                    justify-content:space-between;gap:14px;
+                    position:relative;overflow:hidden;">
+            <div style="position:absolute;inset:0;background-image:url(data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23ffffff' fill-opacity='0.10'/%3E%3C/svg%3E);"></div>
+            <div style="display:flex;align-items:center;gap:14px;position:relative;z-index:1;">
+                <div style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.2);
+                             border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;
+                             justify-content:center;flex-shrink:0;">
+                    <i class="fa fa-star" style="color:#fff;font-size:16px;"></i>
+                </div>
+                <div>
+                    <p style="font-weight:800;color:#fff;font-size:16px;font-family:'Outfit',sans-serif;margin-bottom:2px;">
+                        All Reviews
+                    </p>
+                    <p style="color:rgba(255,255,255,0.7);font-size:12px;">
+                        @total review@(total != 1 ? "s" : "") from customers
+                    </p>
+                </div>
+            </div>
+            <!-- Search -->
+            <div style="position:relative;z-index:1;">
+                <input type="text" id="reviewSearch"
+                       onkeyup="filterReviews()"
+                       placeholder="Search reviews..."
+                       class="text-sm rounded-xl px-4 py-2 pr-10
+                              bg-white/20 border border-white/30
+                              text-white placeholder-white/60
+                              outline-none focus:bg-white/30
+                              transition-all w-48 sm:w-64" />
+                <i class="fa fa-magnifying-glass" style="position:absolute;right:12px;top:50%;
+                   transform:translateY(-50%);color:rgba(255,255,255,0.6);font-size:12px;"></i>
+            </div>
+        </div>
+
+        <!-- Star filter tabs -->
+        <div class="flex items-center gap-1 px-3 py-3 border-b border-gray-100 dark:border-slate-600 overflow-x-auto">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wide mr-2 whitespace-nowrap">
+                <i class="fa fa-star mr-1"></i>Filter:
+            </span>
+            <button onclick="filterByStar('all')" id="stab-all"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                All (@total)
+            </button>
+            <button onclick="filterByStar('5')" id="stab-5"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ★★★★★ (@star5)
+            </button>
+            <button onclick="filterByStar('4')" id="stab-4"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ★★★★☆ (@star4)
+            </button>
+            <button onclick="filterByStar('3')" id="stab-3"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ★★★☆☆ (@star3)
+            </button>
+            <button onclick="filterByStar('2')" id="stab-2"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ★★☆☆☆ (@star2)
+            </button>
+            <button onclick="filterByStar('1')" id="stab-1"
+                    class="stab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                           text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-slate-600">
+                ★☆☆☆☆ (@star1)
+            </button>
+        </div>
+
+        <!-- Reviews Table -->
+        @if (!Model.Any())
+        {
+            <div class="text-center py-16">
+                <div style="width:72px;height:72px;border-radius:20px;background:#f3f4f6;
+                            display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <i class="fa fa-star" style="font-size:28px;color:#d1d5db;"></i>
+                </div>
+                <p class="font-bold text-gray-400 text-base">No reviews yet</p>
+                <p class="text-sm text-gray-400 mt-1">Customer reviews will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left" id="reviewsTable">
+                    <thead>
+                        <tr class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider
+                                   bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-600">
+                            <th class="px-5 py-3">#</th>
+                            <th class="px-5 py-3">Customer</th>
+                            <th class="px-5 py-3">Product</th>
+                            <th class="px-5 py-3">Rating</th>
+                            <th class="px-5 py-3">Review</th>
+                            <th class="px-5 py-3">Date</th>
+                            <th class="px-5 py-3 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 dark:divide-slate-600" id="reviewsTbody">
+
+                        @{ int idx = 1; }
+                        @foreach (var rev in Model)
+                        {
+                            <tr class="review-row hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors"
+                                data-star="@rev.rating"
+                                data-search="@(rev.customer?.cust_name ?? "") @(rev.product?.product_name ?? "") @rev.review_text @rev.rating">
+
+                                <!-- # -->
+                                <td class="px-5 py-4 text-gray-400 font-medium">@idx</td>
+
+                                <!-- Customer -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        @{
+                                            string custName    = rev.customer?.cust_name ?? "Unknown";
+                                            string custInitial = custName.Length > 0 ? custName[0].ToString().ToUpper() : "?";
+                                        }
+                                        @if (!string.IsNullOrEmpty(rev.customer?.customer_image))
+                                        {
+                                            <img src="~/customer_image/@rev.customer.customer_image"
+                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                                                 style="width:36px;height:36px;border-radius:50%;object-fit:cover;
+                                                        flex-shrink:0;border:2px solid #e0e7ff;" />
+                                            <div style="width:36px;height:36px;border-radius:50%;
+                                                        background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                                        display:none;align-items:center;justify-content:center;
+                                                        flex-shrink:0;color:#fff;font-size:13px;font-weight:800;">
+                                                @custInitial
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div style="width:36px;height:36px;border-radius:50%;
+                                                        background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                                                        display:flex;align-items:center;justify-content:center;
+                                                        flex-shrink:0;color:#fff;font-size:13px;font-weight:800;">
+                                                @custInitial
+                                            </div>
+                                        }
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-gray-800 dark:text-white truncate">@custName</p>
+                                            <p class="text-xs text-gray-400 truncate">@(rev.customer?.cust_email ?? "—")</p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Product -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(rev.product?.product_image))
+                                        {
+                                            <img src="~/product_image/@rev.product.product_image"
+                                                 onerror="this.src='/images/no-image.png'"
+                                                 style="width:36px;height:36px;border-radius:8px;
+                                                        object-fit:cover;flex-shrink:0;
+                                                        border:1.5px solid #e5e7eb;" />
+                                        }
+                                        <span class="font-semibold text-gray-700 dark:text-gray-200 truncate max-w-[140px]">
+                                            @(rev.product?.product_name ?? "—")
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <!-- Rating -->
+                                <td class="px-5 py-4">
+                                    <div style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+                                                border-radius:999px;font-size:12px;font-weight:800;
+                                                background:@(rev.rating >= 4 ? "#d1fae5" : rev.rating == 3 ? "#fef3c7" : "#fee2e2");
+                                                color:@(rev.rating >= 4 ? "#065f46" : rev.rating == 3 ? "#92400e" : "#991b1b");">
+                                        @for (int s = 0; s < rev.rating; s++) { <text>★</text> }
+                                        @for (int s = rev.rating; s < 5; s++) { <text>★</text> }
+                                        <span style="margin-left:4px;">@rev.rating/5</span>
+                                    </div>
+                                </td>
+
+                                <!-- Review text -->
+                                <td class="px-5 py-4 max-w-xs">
+                                    @if (!string.IsNullOrEmpty(rev.review_text))
+                                    {
+                                        <p class="text-gray-600 dark:text-gray-300 text-xs leading-relaxed line-clamp-2"
+                                           style="display:-webkit-box;-webkit-line-clamp:2;
+                                                  -webkit-box-orient:vertical;overflow:hidden;">
+                                            "@rev.review_text"
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-gray-400 text-xs italic">No comment</span>
+                                    }
+                                </td>
+
+                                <!-- Date -->
+                                <td class="px-5 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                    <div class="text-xs">@rev.review_date.ToString("dd MMM yyyy")</div>
+                                    <div class="text-xs text-gray-400">@rev.review_date.ToString("hh:mm tt")</div>
+                                </td>
+
+                                <!-- Delete -->
+                                <td class="px-5 py-4 text-center">
+                                    <a href="@Url.Action("DeleteReview","Admin", new { id = rev.review_id })"
+                                       onclick="return confirm('Delete this review? This cannot be undone.')"
+                                       style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;
+                                              border-radius:8px;background:linear-gradient(135deg,#f43f5e,#e11d48);
+                                              color:#fff;font-size:11px;font-weight:700;text-decoration:none;
+                                              box-shadow:0 2px 8px rgba(244,63,94,0.3);transition:opacity 0.2s;"
+                                       onmouseover="this.style.opacity='0.85'"
+                                       onmouseout="this.style.opacity='1'">
+                                        <i class="fa fa-trash" style="font-size:10px;"></i> Delete
+                                    </a>
+                                </td>
+
+                            </tr>
+                            idx++;
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- No results -->
+            <div id="noResults" class="hidden text-center py-10">
+                <i class="fa fa-magnifying-glass" style="font-size:28px;color:#d1d5db;display:block;margin-bottom:10px;"></i>
+                <p class="text-gray-400 font-semibold">No reviews match your search.</p>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<script>
+    var activeStar = 'all';
+
+    function filterByStar(star) {
+        activeStar = star;
+
+        // Update tab styles
+        document.querySelectorAll('.stab-btn').forEach(function(btn) {
+            btn.classList.remove('bg-indigo-100','text-indigo-700','dark:bg-indigo-900/40','dark:text-indigo-300');
+            btn.classList.add('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+        });
+        var active = document.getElementById('stab-' + star);
+        if (active) {
+            active.classList.remove('text-gray-500','hover:bg-gray-100','dark:text-gray-400','dark:hover:bg-slate-600');
+            active.classList.add('bg-indigo-100','text-indigo-700','dark:bg-indigo-900/40','dark:text-indigo-300');
+        }
+
+        applyFilters();
+    }
+
+    function filterReviews() {
+        applyFilters();
+    }
+
+    function applyFilters() {
+        var query  = (document.getElementById('reviewSearch')?.value || '').toLowerCase();
+        var rows   = document.querySelectorAll('.review-row');
+        var count  = 0;
+
+        rows.forEach(function(row) {
+            var matchStar   = activeStar === 'all' || row.dataset.star === activeStar;
+            var matchSearch = !query || (row.dataset.search || '').toLowerCase().includes(query);
+
+            if (matchStar && matchSearch) {
+                row.style.display = '';
+                count++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        var noResults = document.getElementById('noResults');
+        if (noResults) noResults.classList.toggle('hidden', count > 0);
+    }
+</script>

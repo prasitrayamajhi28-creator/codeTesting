@@ -1,0 +1,590 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MY-Shop Admin</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="stylesheet" href="~/css/adminLayout.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-slate-100 dark:bg-slate-900 transition-colors duration-300">
+
+    <header id="topNav">
+        <div class="relative z-10 flex items-center justify-between gap-3 px-4 md:px-6" style="height:64px">
+
+            <div class="flex items-center gap-3">
+                <button id="menuToggle" class="icon-btn lg:hidden" aria-label="Toggle sidebar">
+                    <i class="fa fa-bars text-sm"></i>
+                </button>
+                <div class="flex items-center gap-2.5 text-white">
+                    <div class="bg-white/20 p-2 rounded-xl border border-white/20 flex-shrink-0">
+                        <i class="fa-solid fa-bolt text-base text-yellow-300"></i>
+                    </div>
+                    <div class="hidden sm:block leading-tight">
+                        <p class="text-base font-bold tracking-tight">MY-Shop</p>
+                        <p class="text-[10px] text-white/60 tracking-widest uppercase">Admin Panel</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative hidden md:block">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-xs"></i>
+                <input type="text" id="desktopSearchInput" placeholder="Search products, orders..." class="search-input" autocomplete="off">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button class="icon-btn md:hidden" onclick="toggleMobileSearch()" aria-label="Search">
+                    <i class="fa fa-search text-sm"></i>
+                </button>
+
+                <!-- ── Notification Bell ── -->
+                <div class="notif-wrap" id="notifWrap">
+                    <button class="notif-bell" id="notifBtn" onclick="toggleNotifPanel()" title="Notifications">
+                        🔔
+                        <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                    </button>
+
+                    <div class="notif-panel" id="notifPanel">
+                        <!-- Header -->
+                        <div class="notif-header">
+                            <div class="notif-header-left">
+                                <span class="notif-title">🔔 Notifications</span>
+                                <span class="notif-count-label" id="notifCountLabel"></span>
+                            </div>
+                            <button class="notif-mark-read" onclick="markAllRead()">✓ Mark all read</button>
+                        </div>
+
+                        <!-- Filter tabs -->
+                        <div class="notif-tabs">
+                            <button class="ntab active" data-filter="all" onclick="filterNotifs(this,'all')">All</button>
+                            <button class="ntab" data-filter="order" onclick="filterNotifs(this,'order')">Orders</button>
+                            <button class="ntab" data-filter="customer" onclick="filterNotifs(this,'customer')">Customers</button>
+                            <button class="ntab" data-filter="review" onclick="filterNotifs(this,'review')">Reviews</button>
+                        </div>
+
+                        <!-- List -->
+                        <div class="notif-list" id="notifList">
+                            <div class="notif-loading">
+                                <div class="notif-spinner"></div>
+                                Loading...
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="notif-footer">
+                            <a href="/Admin/FetchOrders">View all orders →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="icon-btn" onclick="toggleDark()" aria-label="Toggle dark mode">
+                    <i id="darkIcon" class="fa fa-moon text-sm"></i>
+                </button>
+
+                <div class="relative" id="profileWrap">
+                    <button class="profile-btn" onclick="toggleDropdown()">
+                        <img src="~/admin_picture/@ViewBag.AdminImage" class="w-7 h-7 rounded-full border-2 border-white/40">
+                        <span class="hidden sm:block text-sm font-semibold">Admin</span>
+                        <i class="fa fa-chevron-down text-[10px] text-white/70"></i>
+                    </button>
+                    <div id="profileDropdown" class="dropdown-card">
+                        <div class="px-4 py-3 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-slate-700 dark:to-slate-700 border-b border-gray-100 dark:border-slate-600">
+                            <p class="font-bold text-sm text-gray-800 dark:text-white">@ViewBag.AdminName</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">@ViewBag.AdminEmail</p>
+                        </div>
+                        <a href="@Url.Action("profile", "admin")" class="dd-item"><i class="fa fa-user"></i> My Profile</a>
+                        <div class="border-t border-gray-100 dark:border-slate-600 mx-3 my-1"></div>
+                        <a href="@Url.Action("Logout", "admin")" class="dd-item" style="color:#f43f5e">
+                            <i class="fa fa-sign-out-alt" style="color:#f43f5e"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobileSearch" class="hidden px-4 pb-3 bg-indigo-800/95 relative z-10">
+            <div class="relative">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-xs"></i>
+                <input id="mobileSearchInput" type="text" placeholder="Search..." class="search-input w-full" autocomplete="off">
+            </div>
+        </div>
+    </header>
+
+    <div id="overlay" onclick="closeSidebar()"></div>
+
+    <aside id="sideNav">
+        <div class="sidebar-band">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/20 flex items-center justify-center flex-shrink-0">
+                    <i class="fa fa-store text-white text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="font-bold text-white text-sm truncate">Electronics Store</p>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse flex-shrink-0"></span>
+                        <p class="text-[10px] text-white/70">Live · 24 orders today</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-2">
+            <p class="nav-label">Main</p>
+            <a href="@Url.Action("Dashboard", "Admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-home"></i> Dashboard
+            </a>
+            <a href="@Url.Action("product", "Admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-box"></i> Products
+                <span class="nav-badge">@ViewBag.ProductCount</span>
+            </a>
+            <a href="@Url.Action("fetchCategory", "Admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-tags"></i> Categories
+            </a>
+
+            <p class="nav-label">Sales</p>
+            <a href="@Url.Action("Orders", "Admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-shopping-cart"></i> Orders
+                <span class="nav-badge">@ViewBag.ordercount</span>
+            </a>
+            <a href="@Url.Action("fetchCustomers", "Admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-users"></i> Customers
+            </a>
+
+            <p class="nav-label">Insights</p>
+            <a href="@Url.Action("Analytics", "admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-chart-pie"></i> Analytics
+            </a>
+            <a href="@Url.Action("FetchReviews", "admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-star"></i> Reviews
+            </a>
+
+            <p class="nav-label">System</p>
+            <a href="@Url.Action("profile", "admin")" class="nav-link" onclick="closeSidebarMobile()">
+                <i class="fa fa-gear"></i> Settings
+            </a>
+
+            <div class="mx-2 mt-3 mb-2">
+                <a href="@Url.Action("Logout", "admin")"
+                   class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm font-medium transition-colors">
+                    <i class="fa fa-sign-out-alt w-4 text-center text-red-400"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <div class="user-card mb-3">
+            <div class="flex items-center gap-3">
+                <img src="~/admin_picture/@ViewBag.AdminImage" class="w-9 h-9 rounded-full border-2 border-indigo-300 flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <p class="font-bold text-indigo-900 dark:text-indigo-200 text-sm truncate">@ViewBag.AdminName</p>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 truncate">@ViewBag.AdminEmail</p>
+                </div>
+                <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full flex-shrink-0 ring-2 ring-white dark:ring-slate-800"></span>
+            </div>
+        </div>
+    </aside>
+
+    <div id="mainWrap">
+        <div id="renderBody">
+            @RenderBody()
+        </div>
+        <footer id="mainFooter">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                    &copy; 2026 <span class="font-bold text-indigo-600 dark:text-indigo-400">MY-Shop</span>. All rights reserved.
+                </p>
+                <div class="flex items-center gap-3 sm:gap-4 text-xs text-gray-400 dark:text-gray-500">
+                    <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Terms</a>
+                    <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Support</a>
+                    <span class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-500 dark:text-indigo-400 px-2 py-0.5 rounded-full font-semibold">v1.0.0</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ── Script 1: Core UI ── -->
+    <script>
+        /* DARK MODE */
+        const html     = document.documentElement;
+        const darkIcon = document.getElementById('darkIcon');
+        (function () {
+            var saved = localStorage.getItem('myshop-theme');
+            var sys   = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && sys)) html.classList.add('dark');
+        })();
+        function syncIcon() {
+            darkIcon.className = html.classList.contains('dark')
+                ? 'fa fa-sun text-sm text-yellow-300'
+                : 'fa fa-moon text-sm';
+        }
+        syncIcon();
+        function toggleDark() {
+            html.classList.toggle('dark');
+            localStorage.setItem('myshop-theme', html.classList.contains('dark') ? 'dark' : 'light');
+            syncIcon();
+        }
+
+        /* PROFILE DROPDOWN */
+        function toggleDropdown() {
+            document.getElementById('profileDropdown').classList.toggle('open');
+        }
+        document.addEventListener('click', function (e) {
+            var pw = document.getElementById('profileWrap');
+            if (pw && !pw.contains(e.target))
+                document.getElementById('profileDropdown').classList.remove('open');
+        });
+
+        /* SIDEBAR */
+        var sidebar  = document.getElementById('sideNav');
+        var ovl      = document.getElementById('overlay');
+        document.getElementById('menuToggle').addEventListener('click', function () {
+            var isOpen = sidebar.classList.toggle('open');
+            ovl.classList.toggle('show', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            ovl.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        function closeSidebarMobile() {
+            if (window.innerWidth < 1024) closeSidebar();
+        }
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 1024) {
+                ovl.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        });
+
+        /* MOBILE SEARCH */
+        function toggleMobileSearch() {
+            var ms     = document.getElementById('mobileSearch');
+            var hidden = ms.classList.toggle('hidden');
+            if (!hidden) document.getElementById('mobileSearchInput').focus();
+        }
+
+        /* ACTIVE NAV */
+        document.querySelectorAll('.nav-link').forEach(function (link) {
+            if (link.href === window.location.href) link.classList.add('active');
+        });
+    </script>
+
+    <!-- ── Script 2: Global Search ── -->
+    <script>
+        (function () {
+            var STORAGE_KEY   = 'myshop_recent';
+            var debounceTimer = null;
+            var activeInput   = null;
+            var selIndex      = -1;
+
+            var dd = document.createElement('div');
+            dd.id = 'gsd';
+            dd.style.cssText = 'position:fixed;z-index:99999;width:340px;max-height:460px;overflow-y:auto;background:#fff;border-radius:14px;display:none;box-shadow:0 8px 30px rgba(0,0,0,0.15);border:1px solid #e5e7eb;font-family:sans-serif;';
+            document.body.appendChild(dd);
+
+            var style = document.createElement('style');
+            style.textContent = '#gsd a{display:flex;align-items:center;gap:10px;padding:9px 13px;text-decoration:none;transition:background .12s;color:#1f2937;}#gsd a:hover,#gsd a.sel{background:#f5f3ff;}#gsd .ghl{background:#fef08a;border-radius:2px;}#gsd .gsec{padding:8px 13px 3px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;border-top:1px solid #f3f4f6;}#gsd .gfoot{padding:8px 13px;border-top:1px solid #f3f4f6;font-size:11px;color:#9ca3af;display:flex;justify-content:space-between;}';
+            document.head.appendChild(style);
+
+            function getRecent() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } }
+            function saveRecent(q) { var a = getRecent().filter(function (x) { return x !== q; }); a.unshift(q); localStorage.setItem(STORAGE_KEY, JSON.stringify(a.slice(0, 6))); }
+            function hlText(text, q) {
+                if (!q || !text) return String(text || '');
+                var safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return String(text).replace(new RegExp('(' + safe + ')', 'gi'), '<span class="ghl">$1</span>');
+            }
+            function positionDd(input) {
+                var r    = input.getBoundingClientRect();
+                var left = r.left;
+                if (left + 340 > window.innerWidth) left = window.innerWidth - 348;
+                dd.style.top  = (r.bottom + 6) + 'px';
+                dd.style.left = left + 'px';
+            }
+            function hideDd() { dd.style.display = 'none'; selIndex = -1; }
+
+            function showRecent() {
+                var recents = getRecent();
+                selIndex = -1;
+                if (!recents.length) {
+                    dd.innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;color:#9ca3af;"><i class="fa fa-search" style="display:block;font-size:22px;margin-bottom:8px;color:#d1d5db;"></i>Search products, orders, customers</div>';
+                } else {
+                    var h = '<div class="gsec" style="display:flex;justify-content:space-between;align-items:center;border-top:none;"><span>Recent</span><button onclick="window._gClear()" style="background:none;border:none;cursor:pointer;color:#6366f1;font-size:11px;font-weight:600;">Clear all</button></div>';
+                    recents.forEach(function (q) {
+                        var qs = q.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        h += '<a href="#" onclick="event.preventDefault();window._gRecent(\'' + qs + '\')">';
+                        h += '<div style="width:30px;height:30px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa fa-clock-rotate-left" style="font-size:11px;color:#9ca3af;"></i></div>';
+                        h += '<span style="flex:1;font-size:13px;">' + q + '</span>';
+                        h += '<span onclick="event.stopPropagation();event.preventDefault();window._gRemove(\'' + qs + '\')" style="color:#d1d5db;font-size:18px;line-height:1;padding:0 4px;">&#215;</span>';
+                        h += '</a>';
+                    });
+                    dd.innerHTML = h;
+                }
+                dd.style.display = 'block';
+            }
+
+            function showResults(results, q) {
+                selIndex = -1;
+                if (!results.length) {
+                    dd.innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;color:#9ca3af;"><i class="fa fa-magnifying-glass" style="display:block;font-size:22px;margin-bottom:8px;color:#d1d5db;"></i>No results for <strong style="color:#374151;">&quot;' + q + '&quot;</strong></div>';
+                    dd.style.display = 'block';
+                    return;
+                }
+                var groups = {};
+                results.forEach(function (r) { if (!groups[r.type]) groups[r.type] = []; groups[r.type].push(r); });
+                var h = ''; var idx = 0;
+                Object.keys(groups).forEach(function (type) {
+                    var g = groups[type];
+                    h += '<div class="gsec"><i class="fa ' + g[0].icon + '" style="color:' + g[0].color + ';margin-right:5px;"></i>' + type + 's</div>';
+                    g.forEach(function (r) {
+                        var qs    = q.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                        var thumb = r.image
+                            ? '<img src="' + r.image + '" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\'">'
+                            : '<div style="width:34px;height:34px;border-radius:8px;background:' + r.color + '22;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa ' + r.icon + '" style="font-size:13px;color:' + r.color + ';"></i></div>';
+                        var badge = r.badge ? '<span style="padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;flex-shrink:0;">' + r.badge + '</span>' : '';
+                        h += '<a href="' + r.url + '" class="ri" data-i="' + idx + '" onclick="window._gClick(\'' + qs + '\')">';
+                        h += thumb;
+                        h += '<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + hlText(r.title, q) + '</p>';
+                        h += '<p style="font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + hlText(r.sub, q) + '</p></div>';
+                        h += badge + '</a>';
+                        idx++;
+                    });
+                });
+                h += '<div class="gfoot"><span>' + results.length + ' result' + (results.length !== 1 ? 's' : '') + '</span>';
+                h += '<span><kbd style="background:#f3f4f6;border:1px solid #e2e8f0;border-radius:3px;padding:1px 4px;font-size:10px;">&#8597;</kbd> navigate &nbsp;<kbd style="background:#f3f4f6;border:1px solid #e2e8f0;border-radius:3px;padding:1px 4px;font-size:10px;">&#8629;</kbd> open &nbsp;<kbd style="background:#f3f4f6;border:1px solid #e2e8f0;border-radius:3px;padding:1px 4px;font-size:10px;">Esc</kbd> close</span></div>';
+                dd.innerHTML = h;
+                dd.style.display = 'block';
+            }
+
+            function doSearch(input) {
+                var q = input.value.trim();
+                positionDd(input);
+                if (q.length < 2) { showRecent(); return; }
+                fetch('/Admin/GlobalSearch?q=' + encodeURIComponent(q))
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) { showResults(data.results || [], q); positionDd(input); })
+                    .catch(function () { hideDd(); });
+            }
+
+            function moveSelection(dir) {
+                var items = dd.querySelectorAll('.ri');
+                if (!items.length) return;
+                if (selIndex >= 0 && items[selIndex]) items[selIndex].classList.remove('sel');
+                selIndex += dir;
+                if (selIndex < 0) selIndex = items.length - 1;
+                if (selIndex >= items.length) selIndex = 0;
+                items[selIndex].classList.add('sel');
+                items[selIndex].scrollIntoView({ block: 'nearest' });
+            }
+
+            window._gClick  = function (q) { saveRecent(q); hideDd(); };
+            window._gClear  = function () { localStorage.removeItem(STORAGE_KEY); showRecent(); };
+            window._gRemove = function (q) { var a = getRecent().filter(function (x) { return x !== q; }); localStorage.setItem(STORAGE_KEY, JSON.stringify(a)); showRecent(); };
+            window._gRecent = function (q) { if (activeInput) { activeInput.value = q; doSearch(activeInput); } };
+
+            function wireInput(input) {
+                if (!input) return;
+                input.addEventListener('focus', function () {
+                    activeInput = this; positionDd(this);
+                    if (this.value.trim().length >= 2) doSearch(this); else showRecent();
+                });
+                input.addEventListener('input', function () {
+                    activeInput = this;
+                    clearTimeout(debounceTimer);
+                    var self = this;
+                    debounceTimer = setTimeout(function () { doSearch(self); }, 280);
+                });
+                input.addEventListener('keydown', function (e) {
+                    if (dd.style.display === 'none') return;
+                    if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection(1); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection(-1); }
+                    else if (e.key === 'Enter') { e.preventDefault(); var el = dd.querySelector('.ri.sel'); if (el) el.click(); }
+                    else if (e.key === 'Escape') { hideDd(); this.blur(); }
+                });
+            }
+
+            wireInput(document.getElementById('desktopSearchInput'));
+            wireInput(document.getElementById('mobileSearchInput'));
+
+            window.addEventListener('resize', function () {
+                if (activeInput && dd.style.display !== 'none') positionDd(activeInput);
+            });
+            document.addEventListener('click', function (e) {
+                if (!dd.contains(e.target) && e.target.id !== 'desktopSearchInput' && e.target.id !== 'mobileSearchInput') hideDd();
+            });
+        })();
+    </script>
+
+    <!-- ── Script 3: Notifications ── -->
+    <script>
+        var allNotifications = [];
+        var currentFilter    = 'all';
+        var isRead           = false;
+
+        // ── Toggle panel ──
+        function toggleNotifPanel() {
+            var panel   = document.getElementById('notifPanel');
+            var overlay = document.getElementById('notifOverlay');
+
+            if (panel.classList.contains('open')) {
+                closeNotifPanel();
+            } else {
+                panel.classList.add('open');
+                if (overlay) overlay.classList.add('active');
+                loadNotifications();
+            }
+        }
+
+        function closeNotifPanel() {
+            var panel   = document.getElementById('notifPanel');
+            var overlay = document.getElementById('notifOverlay');
+            if (panel)   panel.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        // Close when clicking outside
+        document.addEventListener('click', function (e) {
+            var wrap = document.getElementById('notifWrap');
+            if (wrap && !wrap.contains(e.target)) closeNotifPanel();
+        });
+
+        // ── Load from server ──
+        function loadNotifications() {
+            document.getElementById('notifList').innerHTML =
+                '<div class="notif-loading"><div class="notif-spinner"></div>Loading...</div>';
+
+            fetch('/Admin/GetNotifications')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    allNotifications = data.notifications || [];
+                    updateBadge(data.unreadCount || 0);
+
+                    var label = document.getElementById('notifCountLabel');
+                    if (label) label.textContent = allNotifications.length + ' total';
+
+                    renderNotifications(currentFilter);
+                })
+                .catch(function () {
+                    document.getElementById('notifList').innerHTML =
+                        '<div class="notif-empty"><span class="notif-empty-icon">⚠️</span>Failed to load</div>';
+                });
+        }
+
+        // ── Render list ──
+        function renderNotifications(filter) {
+            // Filter by type — compare lowercase to lowercase
+            var list = filter === 'all'
+                ? allNotifications
+                : allNotifications.filter(function (n) {
+                    return (n.type || '').toLowerCase() === filter.toLowerCase();
+                });
+
+            var el = document.getElementById('notifList');
+            if (!el) return;
+
+            if (list.length === 0) {
+                var label = filter === 'all' ? '' : filter;
+                el.innerHTML =
+                    '<div class="notif-empty">' +
+                    '<span class="notif-empty-icon">🔕</span>' +
+                    'No ' + label + ' notifications' +
+                    '</div>';
+                return;
+            }
+
+            el.innerHTML = list.map(function (n, i) {
+                var bgColor = n.type === 'order'
+                    ? 'rgba(99,102,241,0.15)'
+                    : n.type === 'customer'
+                        ? 'rgba(16,185,129,0.15)'
+                        : 'rgba(245,158,11,0.15)';
+
+                var statusHtml = n.status
+                    ? '<span class="notif-status status-' + n.status + '">' + n.status + '</span>'
+                    : '';
+
+                var unreadClass = (i < 3 && !isRead) ? 'unread' : '';
+
+                return '<a class="notif-item ' + unreadClass + '" href="' + (n.url || '#') + '">' +
+                    '<div class="notif-icon" style="background:' + bgColor + '">' + (n.icon || '🔔') + '</div>' +
+                    '<div class="notif-text">' +
+                        '<div class="notif-item-title">' + (n.title   || '') + '</div>' +
+                        '<div class="notif-item-sub">'   + (n.subtitle || '') + '</div>' +
+                    '</div>' +
+                    '<div class="notif-meta">' +
+                        '<span class="notif-time">' + (n.timeAgo || '') + '</span>' +
+                        statusHtml +
+                    '</div>' +
+                '</a>';
+            }).join('');
+        }
+
+        // ── Filter tabs ──
+        function filterNotifs(btn, filter) {
+            currentFilter = filter;
+            // Update active tab
+            document.querySelectorAll('.ntab').forEach(function (t) {
+                t.classList.remove('active');
+            });
+            btn.classList.add('active');
+            // Re-render with new filter
+            renderNotifications(filter);
+        }
+
+        // ── Mark all read ──
+        function markAllRead() {
+            isRead = true;
+            updateBadge(0);
+            document.querySelectorAll('.notif-item.unread').forEach(function (el) {
+                el.classList.remove('unread');
+            });
+        }
+
+        // ── Update badge ──
+        function updateBadge(count) {
+            var badge = document.getElementById('notifBadge');
+            var bell  = document.getElementById('notifBtn');
+            if (!badge) return;
+            if (count > 0) {
+                badge.textContent   = count > 99 ? '99+' : count;
+                badge.style.display = 'flex';
+                if (bell) {
+                    bell.classList.remove('ringing');
+                    void bell.offsetWidth;
+                    bell.classList.add('ringing');
+                }
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ── Auto refresh every 60s ──
+        setInterval(function () {
+            fetch('/Admin/GetNotifications')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    updateBadge(data.unreadCount || 0);
+                    allNotifications = data.notifications || [];
+                })
+                .catch(function () {});
+        }, 60000);
+
+        // ── Load badge on page load ──
+        document.addEventListener('DOMContentLoaded', function () {
+            fetch('/Admin/GetNotifications')
+                .then(function (r) { return r.json(); })
+                .then(function (data) { updateBadge(data.unreadCount || 0); })
+                .catch(function () {});
+        });
+    </script>
+
+    <!-- Overlay to close notification panel on outside click -->
+    <div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+
+</body>
+</html>

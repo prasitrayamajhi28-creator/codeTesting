@@ -1,0 +1,1056 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Shop";
+}
+@model List<testingCode.Models.Product>
+
+<style>
+    .shop-page {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 32px 24px 60px;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+    /* ── Top breadcrumb ── */
+    .shop-topbar {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 4px;
+    }
+
+    .shop-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        color: #9a87b8;
+    }
+
+        .shop-breadcrumb a {
+            color: #9a87b8;
+            text-decoration: none;
+        }
+
+            .shop-breadcrumb a:hover {
+                color: #b44dff;
+            }
+
+        .shop-breadcrumb .cur {
+            color: #4b0f8a;
+            font-weight: 700;
+        }
+
+    /* ── SIDEBAR ── */
+    .shop-sidebar {
+        background: #fff;
+        border-radius: 18px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 14px rgba(108,43,217,0.06);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+
+    .sidebar-header {
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .sidebar-header h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    .btn-clear-filters {
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.75);
+        background: none;
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-clear-filters:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+    .filter-section {
+        padding: 18px 20px;
+        border-bottom: 1px solid #f3f0ff;
+    }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+    .filter-title {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #4b0f8a;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        margin-bottom: 12px;
+    }
+
+    /* Sidebar search */
+    .sidebar-search {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #faf8ff;
+    }
+
+        .sidebar-search input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            color: #1a0533;
+            outline: none;
+        }
+
+            .sidebar-search input::placeholder {
+                color: #c4b5fd;
+            }
+
+        .sidebar-search button {
+            padding: 9px 13px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #b44dff;
+        }
+
+    /* Category list */
+    .cat-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .cat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: #4b0f8a;
+        font-weight: 600;
+        transition: background 0.15s;
+        user-select: none;
+    }
+
+        .cat-item:hover {
+            background: #f5f0ff;
+        }
+
+        .cat-item.active {
+            background: #6c2bd9;
+            color: #fff;
+        }
+
+            .cat-item.active .cat-count {
+                background: rgba(255,255,255,0.25);
+                color: #fff;
+            }
+
+    .cat-count {
+        font-size: 0.68rem;
+        font-weight: 700;
+        background: #ede8f8;
+        color: #7c3aed;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+
+    /* Price */
+    .price-inputs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .price-input-wrap {
+        flex: 1;
+    }
+
+        .price-input-wrap label {
+            font-size: 0.68rem;
+            color: #9a87b8;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .price-input-wrap input {
+            width: 100%;
+            border: 1.5px solid #e2d8f8;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+            color: #1a0533;
+            background: #faf8ff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+            .price-input-wrap input:focus {
+                border-color: #b44dff;
+            }
+
+    .price-range-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, #6c2bd9 0%, #6c2bd9 100%);
+        border-radius: 4px;
+        outline: none;
+        margin-top: 8px;
+    }
+
+        .price-range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #6c2bd9;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(108,43,217,0.4);
+        }
+
+    .btn-apply-price {
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .btn-apply-price:hover {
+            opacity: 0.87;
+        }
+
+    /* Sort */
+    .sort-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .sort-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        font-size: 0.83rem;
+        color: #4b0f8a;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+        user-select: none;
+    }
+
+        .sort-item:hover {
+            background: #f5f0ff;
+        }
+
+        .sort-item.active {
+            background: #f0e8ff;
+            color: #6c2bd9;
+        }
+
+    .sort-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 2px solid #c4b5fd;
+        flex-shrink: 0;
+        transition: all 0.15s;
+    }
+
+    .sort-item.active .sort-dot {
+        background: #6c2bd9;
+        border-color: #6c2bd9;
+    }
+
+    /* On sale toggle */
+    .avail-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0;
+    }
+
+    .avail-label {
+        font-size: 0.84rem;
+        color: #4b0f8a;
+        font-weight: 600;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 40px;
+        height: 22px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: #e2d8f8;
+        border-radius: 22px;
+        transition: 0.3s;
+    }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            left: 3px;
+            top: 3px;
+            transition: 0.3s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background: #6c2bd9;
+    }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(18px);
+        }
+
+    /* ── MAIN ── */
+    .shop-main {
+        min-width: 0;
+    }
+
+    .result-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .result-count {
+        font-size: 0.88rem;
+        color: #7a5fa0;
+    }
+
+        .result-count strong {
+            color: #1a0533;
+            font-weight: 800;
+        }
+
+    .active-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: #f0e8ff;
+        color: #6c2bd9;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid #d8c8f8;
+    }
+
+        .filter-pill button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #9a87b8;
+            font-size: 0.8rem;
+            padding: 0;
+            line-height: 1;
+        }
+
+            .filter-pill button:hover {
+                color: #f43f5e;
+            }
+
+    /* Product grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 20px;
+    }
+
+    /* Product card */
+    .shop-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 12px rgba(108,43,217,0.06);
+        overflow: hidden;
+        transition: transform 0.25s, box-shadow 0.25s;
+        position: relative;
+    }
+
+        .shop-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(108,43,217,0.14);
+        }
+
+    .shop-card-img {
+        width: 100%;
+        height: 185px;
+        overflow: hidden;
+        background: #faf8ff;
+        position: relative;
+    }
+
+        .shop-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s;
+        }
+
+    .shop-card:hover .shop-card-img img {
+        transform: scale(1.06);
+    }
+
+    .shop-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(26,5,51,0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.25s;
+    }
+
+    .shop-card:hover .shop-card-overlay {
+        opacity: 1;
+    }
+
+    .ov-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #fff;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        transition: background 0.15s, transform 0.15s;
+    }
+
+        .ov-btn:hover {
+            background: #f0e8ff;
+            transform: scale(1.1);
+        }
+
+    .ov-btn-main {
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.78rem;
+        font-weight: 700;
+        box-shadow: 0 3px 12px rgba(108,43,217,0.4);
+        white-space: nowrap;
+    }
+
+    .card-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 20px;
+    }
+
+    .badge-sale {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .card-heart {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+        .card-heart:hover {
+            transform: scale(1.15);
+        }
+
+    .shop-card-body {
+        padding: 14px;
+    }
+
+    .card-cat {
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: #b44dff;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 4px;
+    }
+
+    .card-name {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1a0533;
+        margin-bottom: 6px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .card-stars {
+        margin-bottom: 8px;
+        font-size: 0.8rem;
+        color: #f59e0b;
+    }
+
+        .card-stars small {
+            color: #9ca3af;
+        }
+
+    .card-price {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .card-price-new {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #6c2bd9;
+    }
+
+    .card-price-old {
+        font-size: 0.78rem;
+        color: #bbb;
+        text-decoration: line-through;
+    }
+
+    .card-btn {
+        width: 100%;
+        padding: 9px 0;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .card-btn:hover {
+            opacity: 0.85;
+        }
+
+    /* No results */
+    .no-results {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+        .no-results .nr-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .no-results h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #1a0533;
+            margin-bottom: 8px;
+        }
+
+        .no-results p {
+            font-size: 0.88rem;
+            color: #9a87b8;
+        }
+
+    /* Mobile sidebar toggle */
+    .sidebar-toggle-btn {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        margin-bottom: 14px;
+        background: #fff;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #6c2bd9;
+        cursor: pointer;
+        width: fit-content;
+    }
+
+    @@media (max-width: 900px) {
+        .shop-page {
+            grid-template-columns: 1fr;
+        }
+
+        .shop-sidebar {
+            position: static;
+            display: none;
+        }
+
+            .shop-sidebar.open {
+                display: block;
+            }
+
+        .sidebar-toggle-btn {
+            display: flex;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .shop-card-img {
+            height: 145px;
+        }
+
+        .shop-page {
+            padding: 16px 12px 40px;
+        }
+    }
+</style>
+
+@{
+    var categories = Model
+        .Where(p => p.category != null)
+        .GroupBy(p => p.category.cat_name)
+        .Select(g => new { Name = g.Key, Count = g.Count() })
+        .OrderBy(c => c.Name)
+        .ToList();
+
+    var prices = Model.Select(p =>
+    {
+        decimal d = 0, r = 0;
+        decimal.TryParse(p.product_dis_price, out d);
+        decimal.TryParse(p.product_price, out r);
+        return d > 0 ? d : r;
+    }).ToList();
+
+    int minP = prices.Any() ? (int)prices.Min() : 0;
+    int maxP = prices.Any() ? (int)prices.Max() : 100000;
+
+    var ratings = ViewBag.Reviews as Dictionary<int, (double Avg, int Count)>;
+
+    // Read URL params passed from navbar search
+    string initQ = ViewBag.SearchQ as string ?? "";
+    string initCat = ViewBag.SearchCat as string ?? "";
+}
+
+<!-- Breadcrumb -->
+<div class="shop-topbar">
+    <div class="shop-breadcrumb">
+        <a href="/">🏠 Home</a> ›
+        <span class="cur">Shop</span>
+        @if (!string.IsNullOrEmpty(initQ))
+        {
+            <span>› Results for "<strong>@initQ</strong>"</span>
+        }
+    </div>
+</div>
+
+<div class="shop-page">
+
+    <!-- Mobile toggle -->
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()">🔽 Filters &amp; Sort</button>
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="shop-sidebar" id="shopSidebar">
+
+        <div class="sidebar-header">
+            <h3>🔧 Filters</h3>
+            <button class="btn-clear-filters" onclick="clearAllFilters()">Clear all</button>
+        </div>
+
+        <!-- Search -->
+        <div class="filter-section">
+            <div class="filter-title">🔍 Search</div>
+            <div class="sidebar-search">
+                <input type="text" id="searchInput"
+                       placeholder="Search products..."
+                       value="@initQ"
+                       oninput="applyFilters()" />
+                <button onclick="applyFilters()">🔍</button>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="filter-section">
+            <div class="filter-title">📂 Category</div>
+            <ul class="cat-list">
+                <li class="cat-item @(string.IsNullOrEmpty(initCat) ? "active" : "")"
+                    data-cat="all" onclick="selectCat(this,'all')">
+                    <span>All Products</span>
+                    <span class="cat-count">@Model.Count</span>
+                </li>
+                @foreach (var cat in categories)
+                {
+                    bool isActive = initCat.ToLower() == cat.Name.ToLower();
+                    <li class="cat-item @(isActive ? "active" : "")"
+                        data-cat="@cat.Name.ToLower()"
+                        onclick="selectCat(this,'@cat.Name.ToLower()')">
+                        <span>@cat.Name</span>
+                        <span class="cat-count">@cat.Count</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Price range -->
+        <div class="filter-section">
+            <div class="filter-title">💰 Price Range</div>
+            <div class="price-inputs">
+                <div class="price-input-wrap">
+                    <label>Min (Rs)</label>
+                    <input type="number" id="priceMin" value="@minP" min="@minP" max="@maxP" />
+                </div>
+                <div class="price-input-wrap">
+                    <label>Max (Rs)</label>
+                    <input type="number" id="priceMax" value="@maxP" min="@minP" max="@maxP" />
+                </div>
+            </div>
+            <input type="range" class="price-range-slider" id="priceSlider"
+                   min="@minP" max="@maxP" value="@maxP"
+                   oninput="onSlider(this.value)" />
+            <button class="btn-apply-price" onclick="applyFilters()">Apply Price</button>
+        </div>
+
+        <!-- Sort -->
+        <div class="filter-section">
+            <div class="filter-title">↕️ Sort By</div>
+            <div class="sort-list">
+                <div class="sort-item active" data-sort="default" onclick="selectSort(this,'default')">    <span class="sort-dot"></span> Default</div>
+                <div class="sort-item" data-sort="price-asc" onclick="selectSort(this,'price-asc')">  <span class="sort-dot"></span> Price: Low to High</div>
+                <div class="sort-item" data-sort="price-desc" onclick="selectSort(this,'price-desc')"> <span class="sort-dot"></span> Price: High to Low</div>
+                <div class="sort-item" data-sort="rating" onclick="selectSort(this,'rating')">     <span class="sort-dot"></span> Top Rated</div>
+                <div class="sort-item" data-sort="discount" onclick="selectSort(this,'discount')">   <span class="sort-dot"></span> Biggest Discount</div>
+            </div>
+        </div>
+
+        <!-- On Sale -->
+        <div class="filter-section">
+            <div class="filter-title">🏷️ Availability</div>
+            <div class="avail-toggle">
+                <span class="avail-label">On Sale Only</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="onSaleToggle" onchange="applyFilters()" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ══ MAIN ══ -->
+    <main class="shop-main">
+
+        <div class="result-bar">
+            <div class="result-count">
+                Showing <strong id="resultCount">@Model.Count</strong> products
+            </div>
+            <div class="active-filters" id="activePills"></div>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+
+    </main>
+</div>
+
+<script>
+    // ── All products serialized from server ──
+    var ALL_PRODUCTS = [
+        @foreach (var p in Model)
+        {
+                decimal raw = 0, dis = 0;
+                decimal.TryParse(p.product_price, out raw);
+                decimal.TryParse(p.product_dis_price, out dis);
+                bool hasDis = dis > 0 && dis < raw;
+                int pct = hasDis ? (int)Math.Round((raw - dis) / raw * 100) : 0;
+                double avg = 0; int cnt = 0;
+                if (ratings != null && ratings.ContainsKey(p.product_id))
+                { avg = ratings[p.product_id].Avg; cnt = ratings[p.product_id].Count; }
+
+                <text>
+                {
+                    id:       @p.product_id,
+                    name:     @Html.Raw(System.Text.Json.JsonSerializer.Serialize(p.product_name)),
+                    cat:      @Html.Raw(System.Text.Json.JsonSerializer.Serialize(p.category?.cat_name ?? "")),
+                    price:    @raw,
+                    disPrice: @dis,
+                    hasDis:   @(hasDis ? "true" : "false"),
+                    pct:      @pct,
+                    img:      @Html.Raw(System.Text.Json.JsonSerializer.Serialize(p.product_image ?? "")),
+                    desc:     @Html.Raw(System.Text.Json.JsonSerializer.Serialize(p.product_description ?? "")),
+                    avg:      @avg,
+                    cnt:      @cnt
+                },
+                </text>
+        }
+    ];
+
+    // ── Initial state — pre-filled from URL params ──
+    var state = {
+        search: '@Html.Raw(initQ.Replace("'", "\\'"))',
+        cat:    '@Html.Raw(string.IsNullOrEmpty(initCat) ? "all" : initCat.ToLower().Replace("'", "\\'"))',
+        minP:   @minP,
+        maxP:   @maxP,
+        sort:   'default',
+        onSale: false
+    };
+
+    var wishlistIds = [];
+
+    // ── On load: fetch wishlist then render with pre-applied filters ──
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('/Wishlist/GetWishlistIds')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { wishlistIds = d.ids || []; })
+            .catch(function () {})
+            .finally(function () {
+                renderCards(filterAndSort());
+                updatePills();
+            });
+    });
+
+    // ── Filter + Sort ──
+    function filterAndSort() {
+        var q = state.search.toLowerCase().trim();
+        var list = ALL_PRODUCTS.filter(function (p) {
+            var ep = p.hasDis ? p.disPrice : p.price;
+            if (q && !p.name.toLowerCase().includes(q) &&
+                     !p.cat.toLowerCase().includes(q)  &&
+                     !p.desc.toLowerCase().includes(q)) return false;
+            if (state.cat !== 'all' && p.cat.toLowerCase() !== state.cat) return false;
+            if (ep < state.minP || ep > state.maxP) return false;
+            if (state.onSale && !p.hasDis) return false;
+            return true;
+        });
+
+        if (state.sort === 'price-asc')
+            list.sort(function (a, b) { return (a.hasDis?a.disPrice:a.price) - (b.hasDis?b.disPrice:b.price); });
+        else if (state.sort === 'price-desc')
+            list.sort(function (a, b) { return (b.hasDis?b.disPrice:b.price) - (a.hasDis?a.disPrice:a.price); });
+        else if (state.sort === 'rating')
+            list.sort(function (a, b) { return b.avg - a.avg; });
+        else if (state.sort === 'discount')
+            list.sort(function (a, b) { return b.pct - a.pct; });
+
+        return list;
+    }
+
+    // ── Render cards ──
+    function renderCards(list) {
+        document.getElementById('resultCount').textContent = list.length;
+        var grid = document.getElementById('productsGrid');
+
+        if (list.length === 0) {
+            grid.innerHTML =
+                '<div class="no-results">' +
+                '<span class="nr-icon">🔍</span>' +
+                '<h3>No products found</h3>' +
+                '<p>Try adjusting your filters or search term.</p>' +
+                '</div>';
+            return;
+        }
+
+        grid.innerHTML = list.map(function (p) {
+            var ep          = p.hasDis ? p.disPrice : p.price;
+            var isWishlisted = wishlistIds.includes(p.id);
+            var heartIcon   = isWishlisted ? '❤️' : '🤍';
+            var heartTitle  = isWishlisted ? 'Already in wishlist' : 'Save to wishlist';
+
+            // Stars
+            var stars = '';
+            for (var s = 1; s <= 5; s++) {
+                if (s <= Math.floor(p.avg))          stars += '<span style="color:#f59e0b;">★</span>';
+                else if (s - p.avg < 1 && s - p.avg > 0) stars += '<span style="color:#f59e0b;opacity:0.55;">★</span>';
+                else                                  stars += '<span style="color:#d1d5db;">★</span>';
+            }
+            var ratingHtml = p.cnt > 0
+                ? stars + '<small>(' + p.cnt + ')</small>'
+                : stars + '<small style="color:#9ca3af;">No reviews</small>';
+
+            // Price
+            var priceHtml = p.hasDis
+                ? '<span class="card-price-new">Rs ' + p.disPrice.toLocaleString() + '</span>' +
+                  '<span class="card-price-old">Rs ' + p.price.toLocaleString() + '</span>'
+                : '<span class="card-price-new">Rs ' + p.price.toLocaleString() + '</span>';
+
+            var badge = p.pct > 0 ? '<span class="card-badge badge-sale">-' + p.pct + '%</span>' : '';
+
+            return '<div class="shop-card">' +
+                '<div class="shop-card-img">' +
+                    badge +
+                  
+                    '<img src="/product_image/' + p.img + '" ' +
+                        'onerror="this.src=\'/images/no-image.png\'" alt="' + p.name + '" />' +
+                    '<div class="shop-card-overlay">' +
+                        '<button class="ov-btn" onclick="addToWishlist(' + p.id + ', document.getElementById(\'heart_\'+' + p.id + '))" title="Wishlist">🤍</button>' +
+                        '<a href="/Home/QuickView/' + p.id + '" class="ov-btn-main">Quick View</a>' +
+                        '<button class="ov-btn" onclick="addToCart(' + p.id + ', this)">🛒</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="shop-card-body">' +
+                    '<div class="card-cat">' + p.cat + '</div>' +
+                    '<div class="card-name">' + p.name + '</div>' +
+                    '<div class="card-stars">' + ratingHtml + '</div>' +
+                    '<div class="card-price">' + priceHtml + '</div>' +
+                 
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    // ── Event handlers ──
+    function applyFilters() {
+        state.search = document.getElementById('searchInput').value;
+        state.minP   = parseInt(document.getElementById('priceMin').value) || 0;
+        state.maxP   = parseInt(document.getElementById('priceMax').value) || 999999;
+        state.onSale = document.getElementById('onSaleToggle').checked;
+        renderCards(filterAndSort());
+        updatePills();
+    }
+
+    function selectCat(el, cat) {
+        document.querySelectorAll('.cat-item').forEach(function (i) { i.classList.remove('active'); });
+        el.classList.add('active');
+        state.cat = cat;
+        applyFilters();
+    }
+
+    function selectSort(el, sort) {
+        document.querySelectorAll('.sort-item').forEach(function (i) { i.classList.remove('active'); });
+        el.classList.add('active');
+        state.sort = sort;
+        applyFilters();
+    }
+
+    function onSlider(val) {
+        document.getElementById('priceMax').value = val;
+        applyFilters();
+    }
+
+    function clearAllFilters() {
+        state = { search: '', cat: 'all', minP: @minP, maxP: @maxP, sort: 'default', onSale: false };
+        document.getElementById('searchInput').value    = '';
+        document.getElementById('priceMin').value       = @minP;
+        document.getElementById('priceMax').value       = @maxP;
+        document.getElementById('priceSlider').value    = @maxP;
+        document.getElementById('onSaleToggle').checked = false;
+        document.querySelectorAll('.cat-item').forEach(function (i) { i.classList.remove('active'); });
+        document.querySelector('.cat-item[data-cat="all"]').classList.add('active');
+        document.querySelectorAll('.sort-item').forEach(function (i) { i.classList.remove('active'); });
+        document.querySelector('.sort-item[data-sort="default"]').classList.add('active');
+        renderCards(filterAndSort());
+        updatePills();
+    }
+
+    // ── Active filter pills ──
+    function updatePills() {
+        var html = '';
+        if (state.cat !== 'all')   html += pill('📂 ' + state.cat,              "clearCat()");
+        if (state.onSale)           html += pill('🏷️ On Sale',                  "clearSale()");
+        if (state.sort !== 'default') html += pill('↕️ ' + state.sort.replace(/-/g,' '), "clearSort()");
+        if (state.search)           html += pill('🔍 "' + state.search + '"',   "clearSearch()");
+        document.getElementById('activePills').innerHTML = html;
+    }
+    function pill(label, fn) {
+        return '<span class="filter-pill">' + label + '<button onclick="' + fn + '">✕</button></span>';
+    }
+    function clearCat()    { state.cat = 'all'; document.querySelectorAll('.cat-item').forEach(function(i){i.classList.remove('active');}); document.querySelector('.cat-item[data-cat="all"]').classList.add('active'); applyFilters(); }
+    function clearSale()   { state.onSale = false; document.getElementById('onSaleToggle').checked = false; applyFilters(); }
+    function clearSort()   { state.sort = 'default'; document.querySelectorAll('.sort-item').forEach(function(i){i.classList.remove('active');}); document.querySelector('.sort-item[data-sort="default"]').classList.add('active'); applyFilters(); }
+    function clearSearch() { state.search = ''; document.getElementById('searchInput').value = ''; applyFilters(); }
+
+    function toggleSidebar() {
+        document.getElementById('shopSidebar').classList.toggle('open');
+    }
+</script>

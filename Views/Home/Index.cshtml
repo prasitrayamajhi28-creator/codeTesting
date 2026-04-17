@@ -1,0 +1,209 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+  
+}
+@model List<Product>
+<link href="~/css/customer_login.css" rel="stylesheet" />
+<!-- ================================================
+     HERO
+     ================================================ -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">⚡ New Arrivals 2026</div>
+        <h1>Next-Gen Tech<br><span>At Your Fingertips</span></h1>
+        <p>Discover the latest smartphones, laptops, audio gear and more — all genuine, all guaranteed.</p>
+        <div class="hero-buttons">
+            <a href="Home/shop" class="btn-primary">Shop Now →</a>
+            <a href="Home/deals" class="btn-outline">View Deals</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <strong>50K+</strong>
+                <span>Products</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <strong>200K+</strong>
+                <span>Customers</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <strong>4.9★</strong>
+                <span>Rating</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="hero-img-wrap">
+            <div class="hero-glow"></div>
+            <img src="~/images/hero-phone.png"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                 alt="Featured Product" class="hero-img" />
+            <div class="hero-img-placeholder" style="display:none;">🖥️</div>
+        </div>
+        <div class="float-card float-card-1">
+            <span>🚀</span>
+            <div>
+                <strong>Fast Delivery</strong>
+                <small>2–3 business days</small>
+            </div>
+        </div>
+        <div class="float-card float-card-2">
+            <span>✅</span>
+            <div>
+                <strong>Genuine Products</strong>
+                <small>100% authentic</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================
+     TRUST STRIP
+     ================================================ -->
+<div class="trust-strip">
+    <div class="trust-item">
+        <span class="trust-icon">🚚</span>
+        <div>
+            <strong>Free Shipping</strong>
+            <small>On orders over Rs 5000</small>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🔁</span>
+        <div>
+            <strong>Easy Returns</strong>
+            <small>30-day hassle-free</small>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🔒</span>
+        <div>
+            <strong>Secure Payment</strong>
+            <small>SSL encrypted checkout</small>
+        </div>
+    </div>
+    <div class="trust-item">
+        <span class="trust-icon">🎧</span>
+        <div>
+            <strong>24/7 Support</strong>
+            <small>Always here to help</small>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================
+     SHOP BY CATEGORY
+     ================================================ -->
+<section class="cat-section">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-sub">Find exactly what you're looking for</p>
+        </div>
+      
+    </div>
+    <div class="category-grid">
+        <a href="@Url.Action("Shop", "Home")?cat=Mobile" class="cat-card cat-phones">
+            <span class="cat-icon">📱</span>
+            <h3>Smartphones</h3>
+            <p></p>
+        </a>
+        <a href="@Url.Action("Shop", "Home")?cat=laptop" class="cat-card cat-laptops">
+            <span class="cat-icon">💻</span>
+            <h3>Laptops</h3>
+
+        </a>
+        <a href="@Url.Action("Shop", "Home")?cat=audio" class="cat-card cat-audio">
+            <span class="cat-icon">🎧</span>
+            <h3>Audio</h3>
+     
+        </a>
+        <a href="@Url.Action("Shop", "Home")?cat=gaming" class="cat-card cat-gaming">
+            <span class="cat-icon">🎮</span>
+            <h3>Gaming</h3>
+     
+        </a>
+        <a href="@Url.Action("Shop", "Home")?cat=Watch" class="cat-card cat-wearables">
+            <span class="cat-icon">⌚</span>
+            <h3>Watches</h3>
+  
+        </a>
+        <a href="@Url.Action("Shop", "Home")?cat=accessories" class="cat-card cat-accessories">
+            <span class="cat-icon">🔌</span>
+            <h3>Accessories</h3>
+     
+        </a>
+    </div>
+</section>
+
+<!-- ================================================
+     FEATURED PRODUCTS
+     ================================================ -->
+<section class="products-section">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-sub">Handpicked just for you</p>
+        </div>
+        <a href="Home/shop" class="see-all">View All →</a>
+    </div>
+
+    <div class="product-tabs">
+        <button class="tab-btn active" onclick="filterTab(this,'all')">All</button>
+        @foreach (var cat in Model.Select(p => p.category).DistinctBy(c => c.cat_id))
+
+        {
+
+            <button class="tab-btn" onclick="filterTab(this,'@cat.cat_name')">@cat.cat_name</button>
+
+        }
+    
+    </div>
+    @Html.Partial("_fetch_product_partial", ViewData["products"])
+</section>
+
+<!-- ================================================
+     DEALS BANNER
+     ================================================ -->
+<section class="deals-banner">
+    <div class="deals-text">
+        <div class="deals-eyebrow">⚡ Limited Time Offer</div>
+        <h2>Up to <span>50% OFF</span><br>on Top Brands</h2>
+        <p>Grab the best deals before they're gone. New offers added every day.</p>
+        <a href="/deals" class="btn-primary">Explore Deals →</a>
+    </div>
+    <div class="deals-visual">
+        <div class="deal-item">
+            <span class="deal-emoji">📱</span>
+            <strong>Phones</strong>
+            <em>Up to 30% off</em>
+        </div>
+        <div class="deal-item">
+            <span class="deal-emoji">💻</span>
+            <strong>Laptops</strong>
+            <em>Up to 25% off</em>
+        </div>
+        <div class="deal-item deal-item-highlight">
+            <span class="deal-emoji">🎧</span>
+            <strong>Audio</strong>
+            <em>Up to 50% off</em>
+        </div>
+        <div class="deal-item">
+            <span class="deal-emoji">🎮</span>
+            <strong>Gaming</strong>
+            <em>Up to 20% off</em>
+        </div>
+    </div>
+</section>
+
+<script>
+    function filterTab(btn, cat) {
+        document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.querySelectorAll('#productGrid .prod-card').forEach(function(card){
+            card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+        });
+    }
+</script>

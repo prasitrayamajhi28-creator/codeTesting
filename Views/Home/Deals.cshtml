@@ -1,0 +1,552 @@
+﻿@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Sale - My Shop";
+}
+@model List<testingCode.Models.Product>
+
+<style>
+    /* ── SALE HERO BANNER ── */
+    .sale-hero {
+        background: linear-gradient(135deg, #1a0533 0%, #6c2bd9 50%, #b44dff 100%);
+        padding: 60px 24px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .sale-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+    .sale-hero-badge {
+        display: inline-block;
+        background: #f43f5e;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        padding: 6px 18px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+    }
+
+    .sale-hero h1 {
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        font-weight: 900;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 14px;
+    }
+
+        .sale-hero h1 span {
+            color: #f9d923;
+        }
+
+    .sale-hero p {
+        color: rgba(255,255,255,0.75);
+        font-size: 1.05rem;
+        max-width: 520px;
+        margin: 0 auto 28px;
+    }
+
+    .sale-hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .sale-stat {
+        text-align: center;
+    }
+
+        .sale-stat .num {
+            display: block;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #f9d923;
+            line-height: 1;
+        }
+
+        .sale-stat .lbl {
+            font-size: 12px;
+            color: rgba(255,255,255,0.65);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+    /* ── COUNTDOWN TIMER ── */
+    .sale-countdown {
+        background: #fff;
+        border-bottom: 2px solid #f3f0ff;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .countdown-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #6c2bd9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .countdown-blocks {
+        display: flex;
+        gap: 8px;
+    }
+
+    .cd-block {
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border-radius: 10px;
+        padding: 8px 14px;
+        text-align: center;
+        min-width: 56px;
+    }
+
+        .cd-block .cd-num {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .cd-block .cd-lbl {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+    /* ── FILTER BAR ── */
+    .sale-filter-bar {
+        background: #fff;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #f3f0ff;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #6c2bd9;
+        margin-right: 4px;
+    }
+
+    .filter-btn {
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1.5px solid #e5e7eb;
+        background: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: linear-gradient(135deg, #6c2bd9, #b44dff);
+            color: #fff;
+            border-color: transparent;
+        }
+
+    .filter-count {
+        margin-left: auto;
+        font-size: 13px;
+        color: #9ca3af;
+    }
+
+    /* ── SALE GRID ── */
+    .sale-section {
+        max-width: 1300px;
+        margin: 32px auto;
+        padding: 0 20px;
+    }
+
+    .sale-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    /* ── SALE CARD ── */
+    .sale-card {
+        background: #fff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(108,43,217,0.08);
+        border: 1.5px solid #f3f0ff;
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative;
+    }
+
+        .sale-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(108,43,217,0.18);
+        }
+
+    .sale-card-img {
+        position: relative;
+        height: 190px;
+        background: #f9f5ff;
+        overflow: hidden;
+    }
+
+        .sale-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+    .sale-card:hover .sale-card-img img {
+        transform: scale(1.06);
+    }
+
+    .sale-disc-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #f43f5e;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .sale-card-body {
+        padding: 14px;
+    }
+
+    .sale-card-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1a0533;
+        margin-bottom: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sale-card-prices {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .sale-price-new {
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: #6c2bd9;
+    }
+
+    .sale-price-old {
+        font-size: 12px;
+        color: #9ca3af;
+        text-decoration: line-through;
+    }
+
+    .sale-card-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .sale-btn-cart {
+        flex: 1;
+        padding: 9px 10px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .sale-btn-cart:hover {
+            opacity: 0.88;
+        }
+
+    .sale-btn-view {
+        padding: 9px 12px;
+        background: #f3f0ff;
+        color: #6c2bd9;
+        border: none;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        transition: background 0.15s;
+    }
+
+        .sale-btn-view:hover {
+            background: #ede9fe;
+        }
+
+    /* ── EMPTY STATE ── */
+    .sale-empty {
+        text-align: center;
+        padding: 80px 20px;
+        color: #9ca3af;
+    }
+
+        .sale-empty .icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .sale-empty h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+    /* ── PROMO BANNERS ── */
+    .promo-row {
+        max-width: 1300px;
+        margin: 0 auto 36px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .promo-banner {
+        border-radius: 16px;
+        padding: 28px 24px;
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+    }
+
+        .promo-banner.purple {
+            background: linear-gradient(135deg, #4c1d95, #7c3aed);
+        }
+
+        .promo-banner.pink {
+            background: linear-gradient(135deg, #be123c, #f43f5e);
+        }
+
+        .promo-banner h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .promo-banner p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 14px;
+        }
+
+        .promo-banner a {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1.5px solid rgba(255,255,255,0.4);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+            .promo-banner a:hover {
+                background: rgba(255,255,255,0.35);
+            }
+
+    .promo-big-text {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 4rem;
+        font-weight: 900;
+        opacity: 0.15;
+    }
+
+    @@media (max-width: 600px) {
+        .promo-row {
+            grid-template-columns: 1fr;
+        }
+
+        .sale-hero-stats {
+            gap: 20px;
+        }
+    }</style>
+
+<!-- ── HERO BANNER ── -->
+<section class="sale-hero">
+    <div class="sale-hero-badge">⚡ Limited Time Sale</div>
+    <h1>Mega <span>Sale</span> Event</h1>
+    <p>Unbeatable prices on top electronics. Don't miss out — deals end soon!</p>
+    <div class="sale-hero-stats">
+        <div class="sale-stat">
+            <span class="num" id="saleCount">@Model.Count</span>
+            <span class="lbl">Products On Sale</span>
+        </div>
+        <div class="sale-stat">
+            <span class="num">UP TO</span>
+            <span class="lbl">70% OFF</span>
+        </div>
+        <div class="sale-stat">
+            <span class="num">FREE</span>
+            <span class="lbl">Shipping Today</span>
+        </div>
+    </div>
+</section>
+
+<!-- ── COUNTDOWN ── -->
+<div class="sale-countdown">
+    <span class="countdown-label">⏰ Sale Ends In:</span>
+    <div class="countdown-blocks">
+        <div class="cd-block"><span class="cd-num" id="cdH">00</span><span class="cd-lbl">Hrs</span></div>
+        <div class="cd-block"><span class="cd-num" id="cdM">00</span><span class="cd-lbl">Min</span></div>
+        <div class="cd-block"><span class="cd-num" id="cdS">00</span><span class="cd-lbl">Sec</span></div>
+    </div>
+</div>
+
+<!-- ── FILTER BAR ── -->
+<div class="sale-filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="filterSale('all', this)">All Deals</button>
+    @{
+        var cats = Model.Select(p => p.category?.cat_name).Where(c => c != null).Distinct().OrderBy(c => c).ToList();
+    }
+    @foreach (var cat in cats)
+    {
+        <button class="filter-btn" onclick="filterSale('@cat', this)">@cat</button>
+    }
+    <span class="filter-count" id="filterCount">Showing @Model.Count deals</span>
+</div>
+
+<!-- ── SALE GRID ── -->
+<section class="sale-section">
+    <div class="sale-grid" id="saleGrid">
+
+        @if (!Model.Any())
+        {
+            <div class="sale-empty" style="grid-column:1/-1">
+                <span class="icon">🏷️</span>
+                <h3>No sale products right now</h3>
+                <p>Check back soon for amazing deals!</p>
+            </div>
+        }
+
+        @foreach (var pro in Model)
+        {
+            decimal oldPrice = 0, newPrice = 0;
+            decimal.TryParse(pro.product_price, out oldPrice);
+            decimal.TryParse(pro.product_dis_price, out newPrice);
+            int disc = (oldPrice > 0 && newPrice > 0 && oldPrice > newPrice)
+            ? (int)Math.Round((oldPrice - newPrice) / oldPrice * 100) : 0;
+
+            <div class="sale-card" data-cat="@pro.category?.cat_name">
+                <div class="sale-card-img">
+                    <img src="~/product_image/@pro.product_image"
+                         onerror="this.src='/images/no-image.png'"
+                         alt="@pro.product_name" />
+                    @if (disc > 0)
+                    {
+                        <span class="sale-disc-badge">-@disc%</span>
+                    }
+                </div>
+                <div class="sale-card-body">
+                    <p class="sale-card-name">@pro.product_name</p>
+                    <div class="sale-card-prices">
+                        @if (newPrice > 0)
+                        {
+                            <span class="sale-price-new">Rs.@pro.product_dis_price</span>
+                            <span class="sale-price-old">Rs.@pro.product_price</span>
+                        }
+                        else
+                        {
+                            <span class="sale-price-new">Rs.@pro.product_price</span>
+                        }
+                    </div>
+                    <div class="sale-card-actions">
+                        <button class="sale-btn-cart" onclick="addToCart(@pro.product_id, this)">
+                            🛒 Add to Cart
+                        </button>
+                        <a href="@Url.Action("QuickView", "Home", new { id = pro.product_id })"
+                           class="sale-btn-view">👁</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ── PROMO BANNERS ── -->
+<div class="promo-row">
+    <div class="promo-banner purple">
+        <h3>🎧 Audio Deals</h3>
+        <p>Up to 50% off on headphones, earbuds & speakers</p>
+        <a href="#">Shop Audio →</a>
+        <span class="promo-big-text">50%</span>
+    </div>
+    <div class="promo-banner pink">
+        <h3>📱 Phone Flash Sale</h3>
+        <p>Latest smartphones at incredible prices today only</p>
+        <a href="#">Shop Phones →</a>
+        <span class="promo-big-text">70%</span>
+    </div>
+</div>
+
+<script>
+    /* ── COUNTDOWN (ends at midnight tonight) ── */
+    function updateCountdown() {
+        var now = new Date();
+        var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+        var diff = Math.floor((midnight - now) / 1000);
+        var h = Math.floor(diff / 3600);
+        var m = Math.floor((diff % 3600) / 60);
+        var s = diff % 60;
+        document.getElementById('cdH').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdM').textContent = String(m).padStart(2, '0');
+        document.getElementById('cdS').textContent = String(s).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* ── CATEGORY FILTER ── */
+    function filterSale(cat, btn) {
+        document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+
+        var cards = document.querySelectorAll('.sale-card');
+        var count = 0;
+        cards.forEach(function (card) {
+            var match = cat === 'all' || card.dataset.cat === cat;
+            card.style.display = match ? '' : 'none';
+            if (match) count++;
+        });
+        document.getElementById('filterCount').textContent = 'Showing ' + count + ' deal' + (count !== 1 ? 's' : '');
+    }
+</script>

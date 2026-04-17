@@ -1,0 +1,413 @@
+﻿@model testingCode.Models.Order
+
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Order Confirmed";
+
+    bool isPaid = Model.payment_status == "Paid";
+}
+
+<style>
+    .confirm-page {
+        max-width: 780px;
+        margin: 48px auto;
+        padding: 0 24px;
+    }
+
+    /* ── Big success banner ── */
+    .confirm-banner {
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        border-radius: 24px;
+        padding: 40px 32px;
+        text-align: center;
+        color: #fff;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .confirm-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08), transparent 60%);
+        }
+
+    .confirm-icon {
+        font-size: 4rem;
+        display: block;
+        margin-bottom: 16px;
+    }
+
+    .confirm-banner h1 {
+        font-size: 1.8rem;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .confirm-banner p {
+        font-size: 0.92rem;
+        opacity: 0.88;
+        margin-bottom: 16px;
+    }
+
+    .order-num-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.18);
+        border: 1.5px solid rgba(255,255,255,0.35);
+        border-radius: 24px;
+        padding: 8px 24px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+    }
+
+    /* ── Card shared style ── */
+    .confirm-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1.5px solid #ede8f8;
+        box-shadow: 0 2px 16px rgba(108,43,217,0.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .confirm-card-header {
+        padding: 16px 24px;
+        border-bottom: 1.5px solid #f3f0ff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .confirm-card-header h2 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1a0533;
+            margin: 0;
+        }
+
+    .confirm-card-body {
+        padding: 20px 24px;
+    }
+
+    /* ── Order meta info grid ── */
+    .order-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .meta-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #b44dff;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .meta-value {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1a0533;
+    }
+
+    /* Payment status badge */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .status-paid {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-pending {
+        background: #fff7ed;
+        color: #92400e;
+    }
+
+    .status-failed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* ── Order items ── */
+    .order-item-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f3f0ff;
+    }
+
+        .order-item-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+    .oi-img {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f3f0ff;
+        border: 1px solid #ede8f8;
+    }
+
+        .oi-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .oi-img .oi-noimg {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+    .oi-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .oi-name {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1a0533;
+    }
+
+    .oi-qty {
+        font-size: 0.75rem;
+        color: #9a87b8;
+        margin-top: 2px;
+    }
+
+    .oi-price {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #6c2bd9;
+        flex-shrink: 0;
+    }
+
+    /* ── Total row ── */
+    .confirm-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        background: #f8f5ff;
+        border-top: 1.5px solid #ede8f8;
+    }
+
+        .confirm-total span {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #1a0533;
+        }
+
+        .confirm-total strong {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #6c2bd9;
+        }
+
+    /* ── Action buttons ── */
+    .confirm-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .btn-primary {
+        flex: 1;
+        min-width: 160px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: linear-gradient(135deg, #6c2bd9, #b44dff);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.2s;
+        box-shadow: 0 4px 16px rgba(108,43,217,0.3);
+    }
+
+        .btn-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+    .btn-outline {
+        flex: 1;
+        min-width: 160px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 24px;
+        background: transparent;
+        border: 1.5px solid #e2d8f8;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #7a5fa0;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .btn-outline:hover {
+            border-color: #b44dff;
+            color: #b44dff;
+        }
+
+    @@media (max-width: 580px) {
+        .order-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .confirm-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+
+<div class="confirm-page">
+
+    @* ── Success Banner ── *@
+    <div class="confirm-banner">
+        <span class="confirm-icon">@(isPaid ? "🎉" : "📦")</span>
+        <h1>@(isPaid ? "Payment Successful!" : "Order Placed!")</h1>
+        <p>
+            @(isPaid
+                        ? "Your payment was verified and your order is confirmed."
+                        : "Your order is confirmed. Pay cash when it arrives at your door.")
+        </p>
+        <div class="order-num-badge">Order #@Model.order_id</div>
+    </div>
+
+    @* ── Order Info Card ── *@
+    <div class="confirm-card">
+        <div class="confirm-card-header">
+            <span>📋</span>
+            <h2>Order Information</h2>
+        </div>
+        <div class="confirm-card-body">
+            <div class="order-meta">
+
+                <div class="meta-item">
+                    <span class="meta-label">Order ID</span>
+                    <span class="meta-value">#@Model.order_id</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Order Date</span>
+                    <span class="meta-value">@Model.order_date.ToString("MMM dd, yyyy — hh:mm tt")</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Payment Status</span>
+                    <span class="status-badge @(Model.payment_status == "Paid" ? "status-paid" : Model.payment_status == "Failed" ? "status-failed" : "status-pending")">
+                        @(Model.payment_status == "Paid" ? "✅ Paid" :
+                                                Model.payment_status == "Failed" ? "❌ Failed" :
+                                                "🕐 Cash on Delivery")
+                    </span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Total Amount</span>
+                    <span class="meta-value" style="color:#6c2bd9;">Rs @Model.total_amount.ToString("N0")</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @* ── Order Items Card ── *@
+    <div class="confirm-card">
+        <div class="confirm-card-header">
+            <span>🛍️</span>
+            <h2>Items Ordered (@(Model.orderItems?.Count ?? 0) items)</h2>
+        </div>
+        <div class="confirm-card-body">
+            @if (Model.orderItems != null && Model.orderItems.Any())
+            {
+                foreach (var oi in Model.orderItems)
+                {
+                    decimal lineTotal = oi.price * oi.quantity;
+                    <div class="order-item-row">
+                        <div class="oi-img">
+                            @if (!string.IsNullOrEmpty(oi.product?.product_image))
+                            {
+                                <img src="~/product_image/@oi.product.product_image"
+                                     alt="@oi.product.product_name"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                                <div class="oi-noimg" style="display:none">📦</div>
+                            }
+                            else
+                            {
+                                <div class="oi-noimg">📦</div>
+                            }
+                        </div>
+                        <div class="oi-info">
+                            <div class="oi-name">@(oi.product?.product_name ?? "Product")</div>
+                            <div class="oi-qty">Qty: @oi.quantity × Rs @oi.price.ToString("N0")</div>
+                        </div>
+                        <div class="oi-price">Rs @lineTotal.ToString("N0")</div>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Grand total -->
+        <div class="confirm-total">
+            <span>Grand Total</span>
+            <strong>Rs @Model.total_amount.ToString("N0")</strong>
+        </div>
+    </div>
+
+    @* ── COD notice ── *@
+    @if (!isPaid)
+    {
+        <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;">
+            <span style="font-size:1.4rem;">🚚</span>
+            <div>
+                <div style="font-size:0.88rem;font-weight:800;color:#92400e;margin-bottom:4px;">Cash on Delivery</div>
+                <div style="font-size:0.8rem;color:#a16207;line-height:1.5;">
+                    Please have <strong>Rs @Model.total_amount.ToString("N0")</strong> ready when your order arrives.
+                    Our delivery team will contact you before delivery.
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ── Action Buttons ── *@
+    <div class="confirm-actions">
+        <a href="/Home/shop" class="btn-primary">🛍️ Continue Shopping</a>
+        <a href="/" class="btn-outline">🏠 Back to Home</a>
+    </div>
+
+</div>
